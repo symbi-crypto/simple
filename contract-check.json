@@ -1,11 +1,11 @@
 {
  "contract": "数据方法与契约.md",
- "contractSha1": "7894a2ffe02b",
+ "contractSha1": "254d7ed70c61",
  "gate": "pass",
  "summary": {
   "blocking": {
-   "total": 112,
-   "passed": 112,
+   "total": 113,
+   "passed": 113,
    "failed": 0
   },
   "advisory": {
@@ -13,8 +13,8 @@
    "gaps": 0
   },
   "fixtures": {
-   "total": 42,
-   "passed": 42,
+   "total": 43,
+   "passed": 43,
    "failed": 0
   },
   "snapshots": 16
@@ -731,6 +731,13 @@
    "severity": "blocking",
    "status": "pass",
    "detail": "单列定义=True / 无两列=True / 无 span2=True / 全卡占满=True / 左右两列布局保留=True / 契约 §12=True"
+  },
+  {
+   "id": "V51",
+   "rule": "数据契约 §20 公式编辑器英文 id + 中文说明 + 果仁网式分类（纯 UI）",
+   "severity": "blocking",
+   "status": "pass",
+   "detail": "分类真源=True / 别名保留=True / 四页UI=True / 说明栏=True / quick保留=True / 英文模板=True / 契约=True / 版本=True"
   },
   {
    "id": "V50",
@@ -1490,6 +1497,55 @@
    "failed": []
   },
   {
+   "id": "R43",
+   "case": "「删分类表 / 删中文别名 / 按钮改回中文 / 删说明栏 / 动 quick 中文 / 删契约 / 跨 1.00」→ 必须全挡",
+   "rule": "数据契约 §20",
+   "status": "pass",
+   "checks": [
+    {
+     "name": "FUNC_CATS/FIELD_CATS 与元数据在真源",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "99 条中文别名只读兼容保留",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "四页按钮英文 id + 分类分节",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "中文名只在右侧说明栏",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "组合页 quick 中文链保留",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "字段插入模板全英文",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "删掉契约 §20 → 挡",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "版本 0.9919 未跨 1.00",
+     "actual": true,
+     "expect": true
+    }
+   ],
+   "failed": []
+  },
+  {
    "id": "R42",
    "case": "「删字段声明 / 删别名 / 删任一页求值 / 改 NaN 约定 / 删 UI 分组 / 删契约 / 跨 1.00」→ 必须全挡",
    "rule": "数据契约 §19",
@@ -1531,7 +1587,7 @@
      "expect": true
     },
     {
-     "name": "版本 0.9918 未跨 1.00",
+     "name": "版本 0.99xx 且未跨 1.00",
      "actual": true,
      "expect": true
     }
