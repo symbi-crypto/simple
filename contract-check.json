@@ -1,11 +1,11 @@
 {
  "contract": "数据方法与契约.md",
- "contractSha1": "254d7ed70c61",
+ "contractSha1": "76368fc4590f",
  "gate": "pass",
  "summary": {
   "blocking": {
-   "total": 113,
-   "passed": 113,
+   "total": 114,
+   "passed": 114,
    "failed": 0
   },
   "advisory": {
@@ -13,8 +13,8 @@
    "gaps": 0
   },
   "fixtures": {
-   "total": 43,
-   "passed": 43,
+   "total": 44,
+   "passed": 44,
    "failed": 0
   },
   "snapshots": 16
@@ -733,8 +733,15 @@
    "detail": "单列定义=True / 无两列=True / 无 span2=True / 全卡占满=True / 左右两列布局保留=True / 契约 §12=True"
   },
   {
+   "id": "V52",
+   "rule": "数据契约 §21 字段栏维持中文（函数英文 / 字段中文，纯 UI 纠正）",
+   "severity": "blocking",
+   "status": "pass",
+   "detail": "字段栏中文=True / 函数栏仍英文=True / 别名保留=True / 契约§21=True"
+  },
+  {
    "id": "V51",
-   "rule": "数据契约 §20 公式编辑器英文 id + 中文说明 + 果仁网式分类（纯 UI）",
+   "rule": "数据契约 §20 函数栏英文 id + 中文说明 + 果仁网式分类（纯 UI）",
    "severity": "blocking",
    "status": "pass",
    "detail": "分类真源=True / 别名保留=True / 四页UI=True / 说明栏=True / quick保留=True / 英文模板=True / 契约=True / 版本=True"
@@ -1497,6 +1504,35 @@
    "failed": []
   },
   {
+   "id": "R44",
+   "case": "「字段按钮改英文 id / 删 3 组分类 / 模板改英文序列 / 恢复 FM_QUICK / 删函数栏英文 / 删别名 / 删契约 §21」→ 必须全挡",
+   "rule": "数据契约 §21",
+   "status": "pass",
+   "checks": [
+    {
+     "name": "四页字段按钮中文 + 3 组分组 + 中文模板",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "四页函数栏仍英文 id + 9 类 + 中文说明",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "99 条中文别名只读兼容保留",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "删掉契约 §21 → 挡",
+     "actual": true,
+     "expect": true
+    }
+   ],
+   "failed": []
+  },
+  {
    "id": "R43",
    "case": "「删分类表 / 删中文别名 / 按钮改回中文 / 删说明栏 / 动 quick 中文 / 删契约 / 跨 1.00」→ 必须全挡",
    "rule": "数据契约 §20",
@@ -1513,12 +1549,12 @@
      "expect": true
     },
     {
-     "name": "四页按钮英文 id + 分类分节",
+     "name": "四页函数按钮英文 id + 分类分节",
      "actual": true,
      "expect": true
     },
     {
-     "name": "中文名只在右侧说明栏",
+     "name": "函数中文名只在右侧说明栏",
      "actual": true,
      "expect": true
     },
@@ -1528,7 +1564,7 @@
      "expect": true
     },
     {
-     "name": "字段插入模板全英文",
+     "name": "字段插入模板为中文序列",
      "actual": true,
      "expect": true
     },
@@ -1538,7 +1574,7 @@
      "expect": true
     },
     {
-     "name": "版本 0.9919 未跨 1.00",
+     "name": "版本 0.99xx 且未跨 1.00",
      "actual": true,
      "expect": true
     }

@@ -1242,10 +1242,13 @@ console.log(JSON.stringify(out));
                       and 'argNum(1) || 25' not in text(root, f) for f in _p4)
     # v0.9915：FIELDS 表搬进真源（JSON 字面量），按钮消费逻辑仍在四页
     # v0.9919：按钮模板改英文 id，仍必须「全参数」
+    # v0.9920：字段模板回中文序列（英文函数名 + 中文序列），仍须全参数
     _expr_btns = all(x in _lib9915 for x in
-                     ['"expr":"ROC(close,20)"', '"expr":"VOL(close,20)"',
-                      '"expr":"BIAS(close,20)"', '"expr":"MA(close,20)"',
-                      '"expr":"ROC(nav,20)"']) \
+                     ['"expr":"ROC(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+                      '"expr":"VOL(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+                      '"expr":"BIAS(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+                      '"expr":"MA(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+                      '"expr":"ROC(\u5355\u4f4d\u51c0\u503c,20)"']) \
                  and all('var ins = f.expr ? f.expr' in text(root, f) for f in _p4)
     _quick = all('"净值涨幅(净值,20)"' in text(root, f)
                  and '"收益波动率(净值,20)"' in text(root, f) for f in _p4)
@@ -1394,9 +1397,11 @@ console.log(JSON.stringify(out));
     _nan18 = all('hold && meta.buy_i !== undefined) ? (i - meta.buy_i) : NaN' in text(root, f)
                  and 'hold && bp > 0 && cx > 0) ? (cx / bp - 1) : NaN' in text(root, f)
                  for f in _p18)
-    # v0.9919：字段分类表搬进真源，四页按 FIELD_CATS 分节（含持仓组）
-    _ui18 = all('WufuExpr.FIELD_CATS' in text(root, f) for f in _p18) \
-            and '持仓字段' in _lib18
+    # v0.9920：字段栏完整回退 3 组中文分类（含持仓字段组）
+    _ui18 = all('[["price", "行情"], ["tech", "技术"], ["pos", "持仓"]]' in text(root, f)
+                and 'hd.textContent = cg[1] + "字段";' in text(root, f)
+                and 'b.textContent = f.cn;' in text(root, f)
+                for f in _p18)
     # 无动态执行 / 不新增建仓状态
     _no_eval18 = all('new Function(' not in text(root, f) and 'eval(' not in text(root, f)
                      for f in ['common/expr-funcs.js'] + _p18)
@@ -1409,46 +1414,84 @@ console.log(JSON.stringify(out));
     # ── v0.9919 公式编辑器英文 id + 果仁网式分类 ───────────────────
     _lib19 = text(root, 'common/expr-funcs.js')
     _p19 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    # v0.9920：只有函数分类表；字段分类表已撤销（§21）
     _cats = all(k in _lib19 for k in [
-        'var FUNC_CATS = ', 'var FIELD_CATS = ', 'var FUNC_META = ',
-        'var FIELD_SUB = ', 'var FIELD_ZH = ',
-        'FUNC_CATS: FUNC_CATS, FIELD_CATS: FIELD_CATS,',
-        'f.sub = FIELD_SUB[f.id]', 'f.zh = FIELD_ZH[f.id] || f.cn',
-        '"ref","日期回溯"', '"pos","持仓字段"', '"cross","金叉死叉"'])
+        'var FUNC_CATS = ', 'var FUNC_META = ', 'FUNC_CATS: FUNC_CATS,',
+        '"ref","日期回溯"', '"cross","金叉死叉"']) \
+            and all(k not in _lib19 for k in ['FIELD_CATS', 'FIELD_SUB', 'FIELD_ZH'])
     _alias_kept = all(k in _lib19 for k in ['"涨幅":"roc"', '"净值涨幅":"nav_roc"',
                       '"均线":"ma"', '"乖离率":"bias"', '"金叉":"crossover"',
                       '"是否持仓":"is_holding"', '"布林带上线":"boll_up"']) \
                   and len(re.findall(r'"[^"]+":"[a-z_0-9]+"',
                           _lib19.split('var ALIAS_COMMON = ')[1].split(';')[0])) >= 95
+    # v0.9920：V51 只钉「函数栏英文 + 分类」；字段栏中文由 V52 独立钉死
     _ui19 = all(all(k in text(root, f) for k in [
-        '(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {',
-        'return f.sub === cg[0] && !f.legacy;',
-        'b.textContent = f.id; b.title = f.zh + "\uff1a" + f.help;',
         '(window.WufuExpr.FUNC_CATS || []).forEach(function (cg) {',
         'b.textContent = fn.name; b.title = fn.zh + "\uff1a" + fn.help;',
         'fmInsertFunc(fn.name, fn.args);',
-        'var p1 = FM_QUICK ? ', 'FM_QUICK = !!opts.quick;',
-        'placeholder="\u5982 MA(close,10)>1"'])
+        'fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help'])
         and 'b.textContent = fn.cn' not in text(root, f)
         and 'fmInsertFunc(fn.cn' not in text(root, f)
-        and 'f.win ? (f.cn +' not in text(root, f)
+        and 'FIELD_CATS' not in text(root, f)
+        and 'FM_QUICK' not in text(root, f)
         for f in _p19)
-    _help19 = all('f.zh + "\uff08" + f.id + "\uff09\uff1a" + f.help' in text(root, f)
-                  and 'fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help' in text(root, f)
+    _help19 = all('fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help' in text(root, f)
                   for f in _p19)
     _quick19 = all('function fmFillQuick()' in text(root, f)
                    and 'function crTranslateExpr(' in text(root, f)
                    and '\u51c0\u503c\u6da8\u5e45(\u51c0\u503c,20)' in text(root, f)
                    for f in _p19)
-    _tpl19 = all(k in _lib19 for k in ['"expr":"ROC(close,20)"', '"expr":"VOL(close,20)"',
-                                       '"expr":"BIAS(close,20)"', '"expr":"MA(close,20)"',
-                                       '"expr":"ROC(nav,20)"'])
+    # v0.9920：字段模板回「英文函数名 + 中文序列」
+    _tpl19 = all(k in _lib19 for k in [
+        '"expr":"ROC(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+        '"expr":"VOL(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+        '"expr":"BIAS(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+        '"expr":"MA(\u540e\u590d\u6743\u6536\u76d8\u4ef7,20)"',
+        '"expr":"ROC(\u5355\u4f4d\u51c0\u503c,20)"'])
     _rule20 = ('## §20 公式编辑器英文 id' in text(root, '数据方法与契约.md')
                and '中文别名 99 条' in text(root, '数据方法与契约.md').split('## §20')[-1][:1800]
                and '不得' in text(root, '数据方法与契约.md').split('## §20')[-1][:1800])
-    _ver19 = ('wufu-all-v0.9919' in text(root, 'sw.js')
-              and all('?v=9919' in text(root, f) for f in _p19))
-    add('V51', '数据契约 §20 公式编辑器英文 id + 中文说明 + 果仁网式分类（纯 UI）', 'blocking',
+    _ver19 = bool(re.search(r'wufu-all-v0\.\d+', text(root, 'sw.js'))) \
+             and 'wufu-all-v1.00' not in text(root, 'sw.js') \
+             and all(re.search(r'\?v=99\d\d', text(root, f)) for f in _p19)
+    # ── v0.9920 字段栏维持中文（§21）──────────────────────────────
+    _p20 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _field_cn = all(all(k in text(root, f) for k in [
+        '[["price", "行情"], ["tech", "技术"], ["pos", "持仓"]].forEach(function (cg) {',
+        'hd.textContent = cg[1] + "字段";',
+        'return f.cat === cg[0] && !f.legacy;',
+        'b.textContent = f.cn; b.title = f.help;',
+        'f.win ? (f.cn + "(" + f.win.join(",") + ")") : f.cn',
+        '$("fmHelp").textContent = f.cn + "\uff1a" + f.help;',
+        'var p1 = "后复权收盘价";',
+        'placeholder="如 MA(后复权收盘价,10)>1"'])
+        and 'f.sub ===' not in text(root, f)
+        and 'FM_QUICK' not in text(root, f)
+        and 'FIELD_CATS' not in text(root, f)
+        and 'b.textContent = f.id' not in text(root, f)
+        for f in _p20)
+    _func_still_en = all('(window.WufuExpr.FUNC_CATS || []).forEach(function (cg) {' in text(root, f)
+                         and 'b.textContent = fn.name;' in text(root, f)
+                         and 'fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help' in text(root, f)
+                         for f in _p20)
+    _zh_alias20 = len(re.findall(r'"[^"]+":"[a-z_0-9]+"',
+                      text(root, 'common/expr-funcs.js').split('var ALIAS_COMMON = ')[1].split(';')[0])) >= 95
+    _rule21 = ('## §21 字段栏维持中文' in text(root, '数据方法与契约.md')
+               and '字段栏按钮文本必须是中文' in text(root, '数据方法与契约.md').split('## §21')[-1][:1600]
+               and '不得' in text(root, '数据方法与契约.md').split('## §21')[-1][:1600])
+    add('V52', '数据契约 §21 字段栏维持中文（函数英文 / 字段中文，纯 UI 纠正）', 'blocking',
+        _field_cn and _func_still_en and _zh_alias20 and _rule21,
+        '字段栏中文=%s / 函数栏仍英文=%s / 别名保留=%s / 契约§21=%s'
+        % (_field_cn, _func_still_en, _zh_alias20, _rule21))
+    fixture('R44', '「字段按钮改英文 id / 删 3 组分类 / 模板改英文序列 / 恢复 FM_QUICK / 删函数栏英文 / 删别名 / 删契约 §21」→ 必须全挡',
+        '数据契约 §21', [
+        ('四页字段按钮中文 + 3 组分组 + 中文模板', _field_cn, True),
+        ('四页函数栏仍英文 id + 9 类 + 中文说明', _func_still_en, True),
+        ('99 条中文别名只读兼容保留', _zh_alias20, True),
+        ('删掉契约 §21 → 挡', _rule21, True),
+    ])
+
+    add('V51', '数据契约 §20 函数栏英文 id + 中文说明 + 果仁网式分类（纯 UI）', 'blocking',
         _cats and _alias_kept and _ui19 and _help19 and _quick19 and _tpl19 and _rule20 and _ver19,
         '分类真源=%s / 别名保留=%s / 四页UI=%s / 说明栏=%s / quick保留=%s / 英文模板=%s / 契约=%s / 版本=%s'
         % (_cats, _alias_kept, _ui19, _help19, _quick19, _tpl19, _rule20, _ver19))
@@ -1456,12 +1499,12 @@ console.log(JSON.stringify(out));
         '数据契约 §20', [
         ('FUNC_CATS/FIELD_CATS 与元数据在真源', _cats, True),
         ('99 条中文别名只读兼容保留', _alias_kept, True),
-        ('四页按钮英文 id + 分类分节', _ui19, True),
-        ('中文名只在右侧说明栏', _help19, True),
+        ('四页函数按钮英文 id + 分类分节', _ui19, True),
+        ('函数中文名只在右侧说明栏', _help19, True),
         ('组合页 quick 中文链保留', _quick19, True),
-        ('字段插入模板全英文', _tpl19, True),
+        ('字段插入模板为中文序列', _tpl19, True),
         ('删掉契约 §20 → 挡', _rule20, True),
-        ('版本 0.9919 未跨 1.00', _ver19, True),
+        ('版本 0.99xx 且未跨 1.00', _ver19, True),
     ])
 
     add('V50', '数据契约 §19 第二批 9 个持仓上下文字段四页可编译可求值（纯新增）', 'blocking',
