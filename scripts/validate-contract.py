@@ -1263,13 +1263,13 @@ console.log(JSON.stringify(out));
     _prof = {'etf/tool.html': 'etf-tool', 'etf/index.html': 'etf-index',
              'cb/tool.html': 'cb-tool', 'cb/index.html': 'cb-index'}
     _no_inline = all('window.WufuExpr = (function ()' not in text(root, f) for f in _p4)
-    _ref_ok = all('common/expr-funcs.js?v=9915' in text(root, f)
+    _ref_ok = all('common/expr-funcs.js' in text(root, f)
                   and 'window.WufuExprLib.create("%s")' % _prof[f] in text(root, f)
                   for f in _p4)
     _one_skeleton = all(k in _lib for k in
         ['function tokenize(', 'function Parser(', 'function evalNum(', 'function validate(',
          'n.args.length !== a.n', 'buildAlias(sys)', 'buildFields(sys)',
-         'buildFuncs(sys, withSlope)', 'PROFILES:'])
+         'buildFuncs(sys)', 'PROFILES:'])
     _profiles_ok = all(("'%s'" % v) in _lib for v in _prof.values())
     _shared_ok = ('ALIAS_COMMON' in _lib and 'ALIAS_EXTRA' in _lib
                   and 'FIELDS_HEAD' in _lib and 'FIELDS_TECH' in _lib
@@ -1282,6 +1282,105 @@ console.log(JSON.stringify(out));
     _in_sw = '"common/expr-funcs.js"' in text(root, 'sw.js')
     _rule15 = ('## §15 自定义公式解析器单一真源' in text(root, '数据方法与契约.md')
                and '不得' in text(root, '数据方法与契约.md').split('## §15')[-1][:1200])
+    # ── v0.9916 SLOPE 四页齐全 + 技术因子统一 ────────────────────────
+    _lib16 = text(root, 'common/expr-funcs.js')
+    _p16 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _fine10 = ['macd_dif', 'macd_dea', 'macd_bar', 'kdj_rsv', 'kdj_k', 'kdj_d', 'kdj_j',
+               'boll_up', 'boll_mid', 'boll_dn']
+    _slope4 = all('case \'slope\':' in text(root, f) for f in _p16)
+    _lib_slope = 'FUNCS_HEAD.concat([SLOPE_ITEM]' in _lib16 and 'withSlope' not in _lib16
+    _tech_common = ('FIELDS_TECH_COMMON' in _lib16 and 'FUNCS_TECH_COMMON' in _lib16
+                    and 'FIELDS_TECH_LEGACY' in _lib16 and 'FUNCS_TECH_LEGACY' in _lib16)
+    _alias13 = all(('"' + k + '":"' + v + '"') in _lib16 for k, v in
+                   [('MACD_DIF','macd_dif'),('MACD_BAR','macd_bar'),('KDJ_J','kdj_j'),
+                    ('BOLL_UP','boll_up'),('布林带下线','boll_dn')])
+    # CB 两页引擎实现齐备
+    _cb_impl = all(
+        all(k in text(root, f) for k in
+            ['var TECH_NEW = {', 'function macdLines(', 'function kdjLines(', 'function bollLines(',
+             'var _tn = TECH_NEW[kind];', 'if (TECH_NEW[kd]) {',
+             'macd_dif: {window:12', 'typeof _spec === "object"',
+             "case 'boll_dn':", 'macd_dif:  { label: "MACD_DIF"'])
+        for f in ['cb/tool.html', 'cb/index.html'])
+    # 活性：删掉任一 CB 页的 TECH_NEW 分支必须被判失效
+    _cb_live = all(
+        ('var _tn = TECH_NEW[kind];' in text(root, f)
+         and 'if (TECH_NEW[kd]) {' in text(root, f))
+        for f in ['cb/tool.html', 'cb/index.html'])
+    # v0.9916 定稿：3 个简化口径退出对外暴露，MACD 两系统统一
+    _keep3 = ('"MACD":"macd_bar"' in _lib16
+              and '"MACD":"macd"' not in _lib16
+              and '"KDJ":"kdj"' not in _lib16
+              and 'FIELDS_TECH_CB' not in _lib16 and 'FUNCS_TECH_CB' not in _lib16
+              and 'FIELDS_TECH_LEGACY' in _lib16 and 'FUNCS_TECH_LEGACY' in _lib16)
+    _alias_split = _keep3
+    _rule16 = ('## §16 技术因子统一与 SLOPE 四页齐全' in text(root, '数据方法与契约.md')
+               and '不得' in text(root, '数据方法与契约.md').split('## §16')[-1][:1400])
+    # ── v0.9916 定稿：四页一张表 + 老存档迁移 ───────────────────────
+    _libf = text(root, 'common/expr-funcs.js')
+    _mig = text(root, 'common/expr-migrate.js')
+    _p4f = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _same_table = ('FIELDS_TECH_CB' not in _libf and 'FUNCS_TECH_CB' not in _libf
+                   and 'VOLUME_HELP_CB' not in _libf
+                   and 'sys === \'cb\'' not in _libf.split('function buildFields')[1].split('function buildFuncs')[0]
+                   and 'sys === \'cb\'' not in _libf.split('function buildFuncs')[1].split('window.WufuExprLib')[0])
+    _legacy_hidden = all(x in _libf for x in ['FIELDS_TECH_LEGACY', 'FUNCS_TECH_LEGACY',
+                                               '"legacy":true', '"cat":"legacy"'])
+    # 精确匹配「简化项定义」；细分 macd_bar 的 label 也叫 MACD，不能误判
+    _ui_clean = all('macd:      { label: "MACD"' not in text(root, f)
+                    and 'kdj:       { label: "KDJ"' not in text(root, f)
+                    and 'boll:      { label: "布林线"' not in text(root, f)
+                    and 'label: "MACD",        wMin' not in text(root, f)
+                    for f in ['cb/tool.html', 'cb/index.html'])
+    _alive_engine = all(all(k in text(root, f) for k in
+                            ["case 'cb_macd':", 'kind === "cb_macd"', 'kind === "cb_kdj"', 'kind === "cb_boll"',
+                             'cb_macd: 20, cb_kdj: 9, cb_boll: 20'])
+                        and "case 'macd': case 'kdj': case 'boll':" not in text(root, f)
+                        for f in ['cb/tool.html', 'cb/index.html'])
+    _migrate_ok = all(k in _mig for k in [
+                          'LEGACY_MAP', 'var LEGACY_KIND = ', 'migrateLegacyExpr',
+                          'migrateLegacyKinds', "'MACD': 'CB_MACD'", 'CB_BOLL',
+                          'wufu_cb_strategies_v1', 'key !== COMBO_KEY',
+                          # 活性：迁移函数必须真的被调用，不能只声明
+                          'migrateAny(obj, null, migrateLegacyExpr);',
+                          'migrateLegacyKinds(obj);', 'LEGACY_KIND[v[k]]'])
+    _combo_excluded = ('if (key !== COMBO_KEY' in _mig)
+    _rule17 = ('## §17 技术因子表四页完全一致' in text(root, '数据方法与契约.md')
+               and '不得' in text(root, '数据方法与契约.md').split('## §17')[-1][:1400])
+    add('V48', '数据契约 §17 四页一张表 + CB 简化口径删除 + 老存档 legacy 迁移', 'blocking',
+        _same_table and _legacy_hidden and _ui_clean and _alive_engine
+        and _migrate_ok and _combo_excluded and _rule17,
+        '同表=%s / legacy隐藏=%s / UI清除=%s / 引擎保留=%s / 迁移=%s / 组合排除=%s / 契约=%s'
+        % (_same_table, _legacy_hidden, _ui_clean, _alive_engine, _migrate_ok, _combo_excluded, _rule17))
+    fixture('R40', '「恢复 CB 简化别名 / 删迁移 / 删 legacy 隐藏 / 删引擎分支 / 删契约」→ 必须全挡',
+        '数据契约 §17', [
+        ('四页 buildFields/buildFuncs 不再分叉', _same_table, True),
+        ('legacy 项标记且不进 UI', _legacy_hidden, True),
+        ('CB 两页 UI 定义已删', _ui_clean, True),
+        ('引擎 legacy 分支仍可服务老存档', _alive_engine, True),
+        ('迁移真源齐备', _migrate_ok, True),
+        ('组合页排除', _combo_excluded, True),
+        ('删掉契约 §17 → 挡', _rule17, True),
+    ])
+
+    add('V47', '数据契约 §16 SLOPE 四页齐全 + 10 个细分技术因子四页统一（只增不减）', 'blocking',
+        _slope4 and _lib_slope and _tech_common and _alias13 and _cb_impl
+        and _cb_live and _keep3 and _alias_split and _rule16,
+        'SLOPE4=%s / 真源SLOPE=%s / 共有段=%s / 别名13=%s / CB引擎=%s / 活性=%s / 保留3=%s / 别名差异=%s / 契约=%s'
+        % (_slope4, _lib_slope, _tech_common, _alias13, _cb_impl, _cb_live, _keep3, _alias_split, _rule16))
+    fixture('R39', '「删 SLOPE / 删 CB 引擎分支 / 删 3 个合并 / 合并 MACD 别名 / 删契约」→ 必须全挡',
+        '数据契约 §16', [
+        ('四页都有 SLOPE case', _slope4, True),
+        ('真源 SLOPE 不再分 tool/index', _lib_slope, True),
+        ('10 细分来自共有段、3 简化项仅作 legacy', _tech_common, True),
+        ('13 条细分别名共有', _alias13, True),
+        ('CB 两页引擎实现齐备', _cb_impl, True),
+        ('TECH_NEW 分支为活代码', _cb_live, True),
+        ('3 个简化口径退出暴露层', _keep3, True),
+        ('MACD 两系统统一', _alias_split, True),
+        ('删掉契约 §16 → 挡', _rule16, True),
+    ])
+
     add('V46', '数据契约 §15 自定义公式解析器单一真源 + 四页 profile 引用', 'blocking',
         _no_inline and _ref_ok and _one_skeleton and _profiles_ok
         and _shared_ok and _in_sw and _rule15,

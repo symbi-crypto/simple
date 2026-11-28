@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../common/theme.css">
 <script src="../common/theme.js"></script>
 <script src="../common/cond-ops.js"></script>
-<script src="../common/expr-migrate.js?v=9915"></script>
+<script src="../common/expr-migrate.js?v=9916"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ETF量化回测系统</title>
@@ -1540,7 +1540,7 @@ var WUFU_LAST = {"000001.SH":"2026-10-30","000300.SH":"2026-10-30","000510.SH":"
 <script>window.WUFU_DIVS = {"159902.SZ": [["2014-03-13", 0.02], ["2009-11-26", 0.1]], "159905.SZ": [["2024-12-20", 0.069], ["2024-11-28", 0.078], ["2024-10-29", 0.085], ["2024-09-26", 0.074]], "510500.SH": [["2026-07-14", 0.149], ["2026-01-15", 0.062], ["2025-01-15", 0.091], ["2024-05-16", 0.087]], "511030.SH": [["2024-12-23", 0.105], ["2024-06-11", 0.105], ["2023-07-04", 0.25], ["2022-06-23", 0.1], ["2021-12-14", 0.08], ["2021-07-30", 0.2], ["2020-12-16", 3.2], ["2019-07-12", 0.9]], "512720.SH": [["2023-12-22", 0.048], ["2023-09-22", 0.048]], "513530.SH": [["2026-10-16", 0.01], ["2026-09-11", 0.01], ["2026-08-14", 0.01], ["2026-07-17", 0.01], ["2026-06-12", 0.01], ["2026-05-15", 0.01], ["2026-04-17", 0.01], ["2026-03-20", 0.01], ["2026-02-25", 0.01], ["2026-01-20", 0.01], ["2025-12-12", 0.01], ["2025-11-14", 0.01], ["2025-10-17", 0.01], ["2025-09-12", 0.01], ["2025-08-15", 0.01], ["2025-07-11", 0.02], ["2025-06-13", 0.02]], "515210.SH": [["2025-12-23", 0.06], ["2024-12-23", 0.06], ["2023-12-27", 0.025], ["2022-12-26", 0.02], ["2021-12-24", 0.06]], "515450.SH": [["2026-09-08", 0.015], ["2026-07-14", 0.01], ["2025-12-12", 0.03], ["2025-07-14", 0.045], ["2024-12-16", 0.055], ["2024-07-19", 0.05], ["2023-12-15", 0.14], ["2022-12-09", 0.05], ["2021-11-12", 0.06]]};</script>
 <script id="wufuDataGz" type="text/plain">
 </script>
-<script src="../common/expr-funcs.js?v=9915"></script>
+<script src="../common/expr-funcs.js?v=9916"></script>
 <script>window.WufuExpr = window.WufuExprLib.create("etf-index");</script>
 <script>// ============================================================
 // js_engine.js — ETF动量轮动引擎（JavaScript 版）
@@ -2008,6 +2008,7 @@ var WUFU_LAST = {"000001.SH":"2026-10-30","000300.SH":"2026-10-30","000510.SH":"
         case 'max': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; s = win(args[0], N); if (!s) return NaN; return Math.max.apply(null, s);
         case 'min': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; s = win(args[0], N); if (!s) return NaN; return Math.min.apply(null, s);
         case 'std': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; s = win(args[0], N); if (!s) return NaN; { var mu = 0; for (var q = 0; q < s.length; q++) mu += s[q]; mu /= s.length; var vv = 0; for (var q = 0; q < s.length; q++) vv += (s[q] - mu) * (s[q] - mu); return Math.sqrt(vv / s.length); }
+        case 'slope': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; s = win(args[0], N); if (!s || s.length < 2) return NaN; { var muY = 0; for (var q = 0; q < s.length; q++) muY += s[q]; muY /= s.length; var muT = (s.length + 1) / 2, numSl = 0, denSl = 0; for (var q = 0; q < s.length; q++) { var dt = (q + 1) - muT; numSl += dt * (s[q] - muY); denSl += dt * dt; } return denSl > 0 ? numSl / denSl : NaN; }
         case 'abs': return Math.abs(argNum(0));
         case 'roc': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; if (i - N < 0) return NaN; { var a = exprEvalAt(args[0], code, i), b = exprEvalAt(args[0], code, i - N); return (isNaN(a) || isNaN(b) || b === 0) ? NaN : a / b - 1; }
         case 'vol': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; s = win(args[0], N); if (!s) return NaN; { var rr = []; for (var q = 1; q < s.length; q++) { if (s[q - 1] === 0) return NaN; rr.push(s[q] / s[q - 1] - 1); } if (rr.length < 2) return NaN; var mu = 0; for (var q = 0; q < rr.length; q++) mu += rr[q]; mu /= rr.length; var vv = 0; for (var q = 0; q < rr.length; q++) vv += (rr[q] - mu) * (rr[q] - mu); return Math.sqrt(vv / rr.length); }
@@ -2015,7 +2016,7 @@ var WUFU_LAST = {"000001.SH":"2026-10-30","000300.SH":"2026-10-30","000510.SH":"
         case 'bias': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; s = win(args[0], N); if (!s) return NaN; { var mu = 0; for (var q = 0; q < s.length; q++) mu += s[q]; mu /= s.length; return mu === 0 ? NaN : s[s.length - 1] / mu - 1; }
         case 'log': { var x = argNum(0); return x <= 0 ? NaN : Math.log(x); }
         // 技术/行情窗口因子：委托 factorValue 求值，与因子管理内置因子口径完全一致
-        case 'volume': case 'amount': case 'turnover': case 'premium': case 'macd': case 'kdj': case 'boll': case 'atr':
+        case 'volume': case 'amount': case 'turnover': case 'premium': case 'atr':
         case 'rsi': case 'amplitude': case 'position': case 'slope_r2': case 'wslope_r2': case 'r2': case 'risk_adj':
         case 'rsrs': case 'c_vs_ma': case 'c_vs_ma_lag': case 'ma_lag': case 'ma_vs_ma': case 'ma_vs_ma_lag': case 'vol_ratio':
         case 'macd_dif': case 'macd_dea': case 'macd_bar': case 'kdj_rsv': case 'kdj_k': case 'kdj_d': case 'kdj_j':

@@ -5,9 +5,9 @@
 <link rel="stylesheet" href="../common/theme.css">
 <script src="../common/theme.js"></script>
 <script src="../common/cond-ops.js"></script>
-<script src="../common/expr-migrate.js?v=9915"></script>
-<script src="../common/research-gate.js?v=9915"></script>
-<script src="../common/instrument-rules.js?v=9915"></script>
+<script src="../common/expr-migrate.js?v=9916"></script>
+<script src="../common/research-gate.js?v=9916"></script>
+<script src="../common/instrument-rules.js?v=9916"></script>
 
 <script>/* 体检视图首屏：在解析系统页 DOM 之前就隐藏品牌头/功能tab/返回按钮，
    避免慢网络下先闪出一整套「回测系统」壳（此前靠文件尾部脚本运行时注入，CB 1.5MB 时尤其明显） */
@@ -33,7 +33,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E7490'/%3E%3Ctext x='16' y='23' font-size='17' text-anchor='middle' fill='%23fff' font-family='serif'%3E福%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="../common/health-common.css">
-<script src="../common/range.js?v=9915"></script>
+<script src="../common/range.js?v=9916"></script>
 <style>
 :root{
   --bg:var(--c-bg); --card:var(--c-surface); --line:var(--c-line);
@@ -1854,7 +1854,7 @@ window.WUFU_ST_ACTIVE = function () {
 <script>window.WUFU_DIVS = {"159902.SZ": [["2014-03-13", 0.02], ["2009-11-26", 0.1]], "159905.SZ": [["2024-12-20", 0.069], ["2024-11-28", 0.078], ["2024-10-29", 0.085], ["2024-09-26", 0.074]], "510500.SH": [["2026-07-14", 0.149], ["2026-01-15", 0.062], ["2025-01-15", 0.091], ["2024-05-16", 0.087]], "511030.SH": [["2024-12-23", 0.105], ["2024-06-11", 0.105], ["2023-07-04", 0.25], ["2022-06-23", 0.1], ["2021-12-14", 0.08], ["2021-07-30", 0.2], ["2020-12-16", 3.2], ["2019-07-12", 0.9]], "512720.SH": [["2023-12-22", 0.048], ["2023-09-22", 0.048]], "513530.SH": [["2026-10-16", 0.01], ["2026-09-11", 0.01], ["2026-08-14", 0.01], ["2026-07-17", 0.01], ["2026-06-12", 0.01], ["2026-05-15", 0.01], ["2026-04-17", 0.01], ["2026-03-20", 0.01], ["2026-02-25", 0.01], ["2026-01-20", 0.01], ["2025-12-12", 0.01], ["2025-11-14", 0.01], ["2025-10-17", 0.01], ["2025-09-12", 0.01], ["2025-08-15", 0.01], ["2025-07-11", 0.02], ["2025-06-13", 0.02]], "515210.SH": [["2025-12-23", 0.06], ["2024-12-23", 0.06], ["2023-12-27", 0.025], ["2022-12-26", 0.02], ["2021-12-24", 0.06]], "515450.SH": [["2026-09-08", 0.015], ["2026-07-14", 0.01], ["2025-12-12", 0.03], ["2025-07-14", 0.045], ["2024-12-16", 0.055], ["2024-07-19", 0.05], ["2023-12-15", 0.14], ["2022-12-09", 0.05], ["2021-11-12", 0.06]]};</script>
 <!-- 外置版：本块行情数据在 data/cb-data.gz（标签保留供兼容逻辑判断） -->
 <script id="wufuDataGz" type="text/plain"></script>
-<script src="../common/expr-funcs.js?v=9915"></script>
+<script src="../common/expr-funcs.js?v=9916"></script>
 <script>window.WufuExpr = window.WufuExprLib.create("cb-tool");</script>
 <script>// ============================================================
 // js_engine.js — ETF动量轮动引擎（JavaScript 版）
@@ -1998,6 +1998,12 @@ window.WUFU_ST_ACTIVE = function () {
     return s / n;
   }
 
+  // 扩充技术因子映射（模块级：预热期 needOf 早于任何 var 赋值语句执行，必须在此定义）
+  var TECH_NEW = {
+    macd_dif: 'M:dif', macd_dea: 'M:dea', macd_bar: 'M:bar',
+    kdj_rsv: 'K:rsv', kdj_k: 'K:k', kdj_d: 'K:d', kdj_j: 'K:j',
+    boll_up: 'B:up', boll_mid: 'B:mid', boll_dn: 'B:dn'
+  };
   // ---------- 主回测 ----------
   // D: 导出数据对象；params: 参数对象（见 README / UI）
   function backtest(D, params) {
@@ -2315,11 +2321,15 @@ window.WUFU_ST_ACTIVE = function () {
     // 公式可引用的因子字段：id → 默认窗口（求值时调用 factorValue，与因子面板同口径）
     var EXPR_FACTOR_FIELDS = {
       roc: 20, nav_roc: 20, vol: 20, bias: 20, ma: 20, ma_lag: 5,
-      macd: 20, kdj: 9, boll: 20, atr: 20,
+      cb_macd: 20, cb_kdj: 9, cb_boll: 20, atr: 20,
       slope_r2: 25, wslope_r2: 25, r2: 25, risk_adj: 60,
       amplitude: 20, position: 20, rsi: 14, vol_ratio: 20, rsrs: 20,
       c_vs_ma_lag: 5, ma_vs_ma: 20, ma_vs_ma_lag: 20,
-      avg_corr: 120
+      avg_corr: 120,
+      macd_dif: {window:12, window2:26, window3:9}, macd_dea: {window:12, window2:26, window3:9}, macd_bar: {window:12, window2:26, window3:9},
+      kdj_rsv: {window:9, window2:3, window3:3}, kdj_k: {window:9, window2:3, window3:3},
+      kdj_d: {window:9, window2:3, window3:3}, kdj_j: {window:9, window2:3, window3:3},
+      boll_up: {window:20, window2:2}, boll_mid: {window:20, window2:2}, boll_dn: {window:20, window2:2}
     };
     function exprSeriesArr(id, code) {
       if (id === 'close') return closes[code];
@@ -2335,8 +2345,10 @@ window.WUFU_ST_ACTIVE = function () {
       return null;
     }
     function exprFieldAt(id, code, i) {
-      if (EXPR_FACTOR_FIELDS[id]) {
-        var fv = factorValue(id, code, i, { window: EXPR_FACTOR_FIELDS[id] }, params.annualize_factor || 252);
+      var _spec = EXPR_FACTOR_FIELDS[id];
+      if (_spec !== undefined) {
+        var _opt = (typeof _spec === "object") ? _spec : { window: _spec };
+        var fv = factorValue(id, code, i, _opt, params.annualize_factor || 252);
         return isNaN(fv) ? NaN : fv;
       }
       var s = exprSeriesArr(id, code);
@@ -2376,9 +2388,12 @@ window.WUFU_ST_ACTIVE = function () {
         case 'bias': N = argNum(1); if (isNaN(N) || N <= 0) return NaN; s = win(args[0], N); if (!s) return NaN; { var mu = 0; for (var q = 0; q < s.length; q++) mu += s[q]; mu /= s.length; return mu === 0 ? NaN : s[s.length - 1] / mu - 1; }
         case 'log': { var x = argNum(0); return x <= 0 ? NaN : Math.log(x); }
         // 技术/行情窗口因子：委托 factorValue 求值，与因子管理内置因子口径完全一致
-        case 'volume': case 'amount': case 'turnover': case 'premium': case 'macd': case 'kdj': case 'boll': case 'atr':
+        case 'volume': case 'amount': case 'turnover': case 'premium': // legacy 只读：仅服务老存档 CB_MACD/CB_KDJ/CB_BOLL，不在函数表/字段表/UI 暴露
+        case 'cb_macd': case 'cb_kdj': case 'cb_boll': case 'atr':
         case 'rsi': case 'amplitude': case 'position': case 'slope_r2': case 'wslope_r2': case 'r2': case 'risk_adj':
         case 'rsrs': case 'c_vs_ma': case 'c_vs_ma_lag': case 'ma_lag': case 'ma_vs_ma': case 'ma_vs_ma_lag': case 'vol_ratio':
+        case 'macd_dif': case 'macd_dea': case 'macd_bar': case 'kdj_rsv': case 'kdj_k': case 'kdj_d': case 'kdj_j':
+        case 'boll_up': case 'boll_mid': case 'boll_dn':
         case 'avg_corr': {
           var w1 = argNum(0), w2 = (args.length > 1) ? argNum(1) : NaN, w3 = (args.length > 2) ? argNum(2) : NaN;
           var opt = { window: (isNaN(w1) || w1 <= 0) ? 20 : w1 };
@@ -2630,8 +2645,86 @@ window.WUFU_ST_ACTIVE = function () {
       return (lo + hi) / 2 * 100;                    // 百分数：4.7 = 4.7%
     }
 
+    var _techLineCache = {};
+    function macdLines(code, fast, slow, sig) {
+      var key = 'M|' + code + '|' + fast + '|' + slow + '|' + sig;
+      if (_techLineCache[key]) return _techLineCache[key];
+      var c = closes[code]; if (!c) return null;
+      var ef = techEMA(c, fast), es = techEMA(c, slow);
+      if (!ef || !es) return null;
+      var dif = new Array(c.length), dea = new Array(c.length), bar = new Array(c.length), i;
+      for (i = 0; i < c.length; i++) {
+        if (isMiss(c[i]) || ef[i] === undefined || es[i] === undefined) { dif[i] = NaN; continue; }
+        dif[i] = ef[i] - es[i];
+      }
+      var esig = techEMA(dif, sig);
+      for (i = 0; i < c.length; i++) {
+        if (!esig || esig[i] === undefined || isNaN(dif[i])) { dea[i] = NaN; bar[i] = NaN; }
+        else { dea[i] = esig[i]; bar[i] = dif[i] - esig[i]; }
+      }
+      var out = { dif: dif, dea: dea, bar: bar };
+      _techLineCache[key] = out; return out;
+    }
+    function kdjLines(code, n, m1, m2) {
+      var key = 'K|' + code + '|' + n + '|' + m1 + '|' + m2;
+      if (_techLineCache[key]) return _techLineCache[key];
+      var c = closes[code], H = highs[code], L = lows[code];
+      if (!c || !H || !L) return null;
+      var rsv = new Array(c.length), kl = new Array(c.length), dl = new Array(c.length), jl = new Array(c.length);
+      var kP = NaN, dP = NaN, i, q;
+      for (i = 0; i < c.length; i++) {
+        rsv[i] = kl[i] = dl[i] = jl[i] = NaN;
+        if (isMiss(c[i]) || i + 1 < n) continue;
+        var hh = -Infinity, ll = Infinity, ok = true;
+        for (q = i - n + 1; q <= i; q++) {
+          if (isMiss(H[q]) || isMiss(L[q]) || isMiss(c[q])) { ok = false; break; }
+          if (H[q] > hh) hh = H[q]; if (L[q] < ll) ll = L[q];
+        }
+        if (!ok || hh <= ll) continue;
+        var rv = (c[i] - ll) / (hh - ll) * 100;
+        kP = isNaN(kP) ? rv : (rv + (m1 - 1) * kP) / m1;
+        dP = isNaN(dP) ? kP : (kP + (m2 - 1) * dP) / m2;
+        rsv[i] = rv; kl[i] = kP; dl[i] = dP; jl[i] = 3 * kP - 2 * dP;
+      }
+      var out = { rsv: rsv, k: kl, d: dl, j: jl };
+      _techLineCache[key] = out; return out;
+    }
+    function bollLines(code, n, k) {
+      var key = 'B|' + code + '|' + n + '|' + k;
+      if (_techLineCache[key]) return _techLineCache[key];
+      var c = closes[code]; if (!c) return null;
+      var up = new Array(c.length), mid = new Array(c.length), dn = new Array(c.length), i, q;
+      for (i = 0; i < c.length; i++) {
+        up[i] = mid[i] = dn[i] = NaN;
+        if (i + 1 < n) continue;
+        var mu = 0, ok = true;
+        for (q = i - n + 1; q <= i; q++) { if (isMiss(c[q])) { ok = false; break; } mu += c[q]; }
+        if (!ok) continue;
+        mu /= n;
+        var vv = 0;
+        for (q = i - n + 1; q <= i; q++) vv += (c[q] - mu) * (c[q] - mu);
+        var sd = Math.sqrt(vv / n);
+        mid[i] = mu; up[i] = mu + k * sd; dn[i] = mu - k * sd;
+      }
+      var out = { up: up, mid: mid, dn: dn };
+      _techLineCache[key] = out; return out;
+    }
     function factorValue(kind, code, i, f, annf) {
       var w1 = f.window || 20, w2 = f.window2 || 0, w3 = f.window3 || 0;
+      var _tn = TECH_NEW[kind];
+      if (_tn) {
+        var fam = _tn.charAt(0), fld = _tn.slice(2);
+        var a1 = f.window  || (fam === 'K' ? 9  : fam === 'B' ? 20 : 12);
+        var a2 = f.window2 || (fam === 'K' ? 3  : fam === 'B' ? 2  : 26);
+        var a3 = f.window3 || 9;
+        var obj = fam === 'M' ? macdLines(code, Math.max(2, Math.round(a1)), Math.max(2, Math.round(a2)), Math.max(1, Math.round(a3)))
+                : fam === 'K' ? kdjLines(code, Math.max(2, Math.round(a1)), Math.max(1, Math.round(a2)), Math.max(1, Math.round(a3)))
+                : bollLines(code, Math.max(2, Math.round(a1)), a2);
+        if (!obj || !obj[fld]) return NaN;
+        var tv = obj[fld][i];
+        return (tv == null || isNaN(tv)) ? NaN : tv;
+      }
+
       if (kind === "bias") kind = "c_vs_ma"; // 公式字段/函数名 bias 与引擎 kind c_vs_ma 同口径
       var cArr = closes[code];
       if (kind === "expr") {
@@ -2817,8 +2910,8 @@ window.WUFU_ST_ACTIVE = function () {
         if (avgG + avgL <= 0) return NaN;
         return avgL === 0 ? 100 : 100 * avgG / (avgG + avgL);
       }
-      // ---- 技术因子：MACD / KDJ / 布林线 / ATR（仅用现有 close/high/low，无需新行情数据）----
-      if (kind === "macd") {
+      // ---- legacy 只读：CB 老存档简化口径（新公式已统一到 10 个细分因子）----
+      if (kind === "cb_macd") {
         var difA = techEMA(cArr, 12); if (!difA) return NaN;
         var deaA = techEMA(difA, 9); if (!deaA) return NaN;
         if (i >= difA.length || difA[i] === undefined || deaA[i] === undefined) return NaN;
@@ -2826,7 +2919,7 @@ window.WUFU_ST_ACTIVE = function () {
         for (var jm = loM; jm <= i; jm++) { var hm = difA[jm] - deaA[jm]; if (hm === undefined || isNaN(hm)) return NaN; sumM += hm; }
         return sumM / (i - loM + 1);
       }
-      if (kind === "kdj") {
+      if (kind === "cb_kdj") {
         var perK = 9, kPrev = NaN, dPrev = NaN, sumK = 0, cntK = 0, stK = Math.max(0, i - w1 - perK + 1);
         for (var jk = stK; jk <= i; jk++) {
           if (jk + 1 < perK) continue;
@@ -2840,7 +2933,7 @@ window.WUFU_ST_ACTIVE = function () {
         }
         return cntK ? sumK / cntK : NaN;
       }
-      if (kind === "boll") {
+      if (kind === "cb_boll") {
         if (i + 1 < w1) return NaN;
         var segB = cArr.slice(i - w1 + 1, i + 1);
         for (var qb = 0; qb < segB.length; qb++) if (isMiss(segB[qb])) return NaN;
@@ -2962,6 +3055,14 @@ window.WUFU_ST_ACTIVE = function () {
     function needOf(f) {
       var w1 = f.window || 20, w2 = f.window2 || 0, w3 = f.window3 || 0;
       var kd = f.kind || "roc";
+      if (TECH_NEW[kd]) {
+        var tf = TECH_NEW[kd].charAt(0);
+        var d1 = f.window  || (tf === 'K' ? 9  : tf === 'B' ? 20 : 12);
+        var d2 = f.window2 || (tf === 'K' ? 3  : tf === 'B' ? 2  : 26);
+        var d3 = f.window3 || 9;
+        return tf === 'M' ? Math.max(d1, d2) + d3 : tf === 'K' ? d1 + d2 + d3 + 2 : d1;
+      }
+
       if (kd === "custom") {
         var nd = 0, pi2, pp;
         for (pi2 = 0; pi2 < (f.formula_parts || []).length; pi2++) {
@@ -4893,9 +4994,6 @@ var items = allItems.filter(function (p) {
     amplitude: { label: "日内振幅",    wMin: 5,   wMax: 120, wStep: 1,  def: 20,  nwin: 1, title: "(最高-最低)/最低", cat: "tech" },
     position:  { label: "日内位置",    wMin: 5,   wMax: 120, wStep: 1,  def: 20,  nwin: 1, title: "(收盘-最低)/(最高-最低)", cat: "tech" },
     rsi:       { label: "RSI",         wMin: 5,   wMax: 60,  wStep: 1,  def: 14,  nwin: 1, title: "14日相对强弱指标 RSI=100×均涨/(均涨+均跌)", cat: "tech" },
-    macd:      { label: "MACD",        wMin: 5,   wMax: 120, wStep: 1,  def: 20,  nwin: 1, title: "N日MACD柱均值（DIF-DEA，参数12/26/9）", cat: "tech" },
-    kdj:       { label: "KDJ",         wMin: 5,   wMax: 120, wStep: 1,  def: 9,   nwin: 1, title: "N日KDJ的K值均值（RSV 9日/3/3）", cat: "tech" },
-    boll:      { label: "布林线",       wMin: 5,   wMax: 120, wStep: 5,  def: 20,  nwin: 1, title: "布林带 %B：收盘价在N日2σ带内位置（0~1）", cat: "tech" },
     atr:       { label: "ATR",         wMin: 5,   wMax: 120, wStep: 5,  def: 20,  nwin: 1, title: "N日ATR÷收盘价（真实波幅相对值）", cat: "tech" },
     turnover:  { label: "换手率",      wMin: 1,   wMax: 120, wStep: 1,  def: 20,  nwin: 1, title: "N日平均换手率（%）——流动性/关注度，数据来自原始CHANGEHANDRATE", cat: "price" },
     vol_ratio: { label: "放量比",      wMin: 5,   wMax: 250, wStep: 5,  def: 20,  nwin: 2,
@@ -4944,7 +5042,37 @@ var items = allItems.filter(function (p) {
     remain_scale:{ label: "剩余规模(亿)", wMin: 1, wMax: 1, wStep: 1, def: 1, nwin: 1, cat: "base",
                  title: "【基础】未转股余额（亿元），深沪两种口径合成：深市 = 深交所逐交易日未转股张数 × 100 元 ÷ 1 亿；沪市 = 发行规模 ×（1 − 上交所累计转股比例%）反推。深市为开市前统计（T+1）；上交所只报「有转股发生的交易日」，无转股日不产生记录、沿用上次余额。两市都只存余额变化点，forward-fill 到每个交易日。首次转股记录之前、匹配不到发行规模、余额≤0 均返回空值，不用发行规模冒充；累计比例遇回落按历史最大值单调修正。剩余规模基线为交易所日频序列，不随「一键更新行情」增量同步，日历外新点请用「更新剩余规模（日频）」导入；到期收益率条款静态但按当日收盘价实时折现，随行情自动延伸。两者都只用截至当日的值（无前视）" },
     ytm:        { label: "到期收益率(%)", wMin: 1, wMax: 1, wStep: 1, def: 1, nwin: 1, cat: "base",
-                 title: "【基础】税后到期收益率：剩余各期票息×0.8 + 到期赎回价，按当日收盘价折现二分求 IRR（%）。条款为发行时静态数据、无前视；高价债可能为负。窗口不生效" }
+                 title: "【基础】税后到期收益率：剩余各期票息×0.8 + 到期赎回价，按当日收盘价折现二分求 IRR（%）。条款为发行时静态数据、无前视；高价债可能为负。窗口不生效" },
+    macd_dif:  { label: "MACD_DIF", wMin: 2, wMax: 120, wStep: 1, def: 12, nwin: 3,
+                 wMin2: 2, wMax2: 250, wStep2: 1, def2: 26, wMin3: 1, wMax3: 60, wStep3: 1, def3: 9,
+                 winTitles: ["DIF短线", "DIF长线", "DEA周期"], title: "DIF = EMA(收盘,短线) − EMA(收盘,长线)；信号周期对 DIF 不参与", cat: "tech" },
+    macd_dea:  { label: "MACD_DEA", wMin: 2, wMax: 120, wStep: 1, def: 12, nwin: 3,
+                 wMin2: 2, wMax2: 250, wStep2: 1, def2: 26, wMin3: 1, wMax3: 60, wStep3: 1, def3: 9,
+                 winTitles: ["DIF短线", "DIF长线", "DEA周期"], title: "DEA = EMA(DIF,信号)；三条参数全部参与", cat: "tech" },
+    macd_bar:  { label: "MACD", wMin: 2, wMax: 120, wStep: 1, def: 12, nwin: 3,
+                 wMin2: 2, wMax2: 250, wStep2: 1, def2: 26, wMin3: 1, wMax3: 60, wStep3: 1, def3: 9,
+                 winTitles: ["DIF短线", "DIF长线", "DEA周期"], title: "柱 = DIF − DEA（不乘2）", cat: "tech" },
+    kdj_rsv:   { label: "KDJ_RSV", wMin: 2, wMax: 120, wStep: 1, def: 9, nwin: 3,
+                 wMin2: 1, wMax2: 20, wStep2: 1, def2: 3, wMin3: 1, wMax3: 20, wStep3: 1, def3: 3,
+                 winTitles: ["RSV窗口", "K平滑", "D平滑"], title: "RSV = (收盘−N日最低)÷(N日最高−N日最低)×100；只用 RSV 窗口", cat: "tech" },
+    kdj_k:     { label: "KDJ_K", wMin: 2, wMax: 120, wStep: 1, def: 9, nwin: 3,
+                 wMin2: 1, wMax2: 20, wStep2: 1, def2: 3, wMin3: 1, wMax3: 20, wStep3: 1, def3: 3,
+                 winTitles: ["RSV窗口", "K平滑", "D平滑"], title: "K = (RSV + (K平滑−1)×前K) ÷ K平滑", cat: "tech" },
+    kdj_d:     { label: "KDJ_D", wMin: 2, wMax: 120, wStep: 1, def: 9, nwin: 3,
+                 wMin2: 1, wMax2: 20, wStep2: 1, def2: 3, wMin3: 1, wMax3: 20, wStep3: 1, def3: 3,
+                 winTitles: ["RSV窗口", "K平滑", "D平滑"], title: "D = (K + (D平滑−1)×前D) ÷ D平滑", cat: "tech" },
+    kdj_j:     { label: "KDJ_J", wMin: 2, wMax: 120, wStep: 1, def: 9, nwin: 3,
+                 wMin2: 1, wMax2: 20, wStep2: 1, def2: 3, wMin3: 1, wMax3: 20, wStep3: 1, def3: 3,
+                 winTitles: ["RSV窗口", "K平滑", "D平滑"], title: "J = 3K − 2D", cat: "tech" },
+    boll_up:   { label: "布林带上线", wMin: 2, wMax: 250, wStep: 1, def: 20, nwin: 2,
+                 wMin2: 0.5, wMax2: 5, wStep2: 0.5, def2: 2,
+                 winTitles: ["均线窗口", "σ倍数"], title: "上轨 = MA_N + K×σ（总体标准差）", cat: "tech" },
+    boll_mid:  { label: "布林带中线", wMin: 2, wMax: 250, wStep: 1, def: 20, nwin: 2,
+                 wMin2: 0.5, wMax2: 5, wStep2: 0.5, def2: 2,
+                 winTitles: ["均线窗口", "σ倍数"], title: "中轨 = MA_N（σ倍数不参与此项）", cat: "tech" },
+    boll_dn:   { label: "布林带下线", wMin: 2, wMax: 250, wStep: 1, def: 20, nwin: 2,
+                 wMin2: 0.5, wMax2: 5, wStep2: 0.5, def2: 2,
+                 winTitles: ["均线窗口", "σ倍数"], title: "下轨 = MA_N − K×σ（总体标准差）", cat: "tech" },
   };
   // ===== 筛选阈值量纲（修复：旧版输入框一律把数值 /100 再存，与百分数/绝对值因子不符）=====
   // ratio：因子值是小数比率（0.02 即 2%），输入框按 % 填 2 → 存 0.02
@@ -12362,7 +12490,7 @@ function showStrategyDetail(name) {
   for (_nwi = 0; _nwi < NO_WIN_BASE.length; _nwi++) NO_WIN_KINDS[NO_WIN_BASE[_nwi]] = 1;
   // CB 引擎里 5 个多窗口因子（c_vs_ma_lag / ma_vs_ma / ma_vs_ma_lag / ma_lag / vol_ratio）
   // 都真实读取 window2 / window3，没有 ETF 那类「个别参数不参与指标」的死窗口。
-  var DEAD_WIN = {};
+  var DEAD_WIN = { macd_dif: { 3: 1 }, kdj_rsv: { 2: 1, 3: 1 }, kdj_k: { 3: 1 }, boll_mid: { 2: 1 } };
   function winUsed(kind, j) {
     if (NO_WIN_KINDS[kind]) return false;
     var d = DEAD_WIN[kind];
@@ -13706,8 +13834,8 @@ function showStrategyDetail(name) {
       if (kind === "vol") return vol;
       return vol > 0 ? (seg3[seg3.length - 1] / seg3[0] - 1) / vol : 0;
     }
-    // ---- 技术因子：MACD / KDJ / 布林线 / ATR（与主引擎 factorValue 同构；仅用现有 close/high/low）----
-    if (kind === "macd") {
+    // ---- legacy 只读：CB 老存档简化口径（第二份同构求值器）----
+    if (kind === "cb_macd") {
       var difA2 = techEMA(cArr, 12); if (!difA2) return NaN;
       var deaA2 = techEMA(difA2, 9); if (!deaA2) return NaN;
       if (i >= difA2.length || difA2[i] === undefined || deaA2[i] === undefined) return NaN;
@@ -13715,7 +13843,7 @@ function showStrategyDetail(name) {
       for (var jm2 = loM2; jm2 <= i; jm2++) { var hm2 = difA2[jm2] - deaA2[jm2]; if (hm2 === undefined || isNaN(hm2)) return NaN; sumM2 += hm2; }
       return sumM2 / (i - loM2 + 1);
     }
-    if (kind === "kdj") {
+    if (kind === "cb_kdj") {
       var hArr = seq.highs, lArr = seq.lows, perK2 = 9, kPrev2 = NaN, dPrev2 = NaN, sumK2 = 0, cntK2 = 0, stK2 = Math.max(0, i - w1 - perK2 + 1);
       for (var jk2 = stK2; jk2 <= i; jk2++) {
         if (jk2 + 1 < perK2) continue;
@@ -13729,7 +13857,7 @@ function showStrategyDetail(name) {
       }
       return cntK2 ? sumK2 / cntK2 : NaN;
     }
-    if (kind === "boll") {
+    if (kind === "cb_boll") {
       if (i + 1 < w1) return NaN;
       var segB2 = cArr.slice(i - w1 + 1, i + 1);
       for (var qb4 = 0; qb4 < segB2.length; qb4++) if (isMiss(segB2[qb4])) return NaN;

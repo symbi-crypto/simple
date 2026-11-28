@@ -1,11 +1,11 @@
 {
  "contract": "数据方法与契约.md",
- "contractSha1": "8d06e4a12925",
+ "contractSha1": "f208a1e3a586",
  "gate": "pass",
  "summary": {
   "blocking": {
-   "total": 108,
-   "passed": 108,
+   "total": 110,
+   "passed": 110,
    "failed": 0
   },
   "advisory": {
@@ -13,8 +13,8 @@
    "gaps": 0
   },
   "fixtures": {
-   "total": 38,
-   "passed": 38,
+   "total": 40,
+   "passed": 40,
    "failed": 0
   },
   "snapshots": 16
@@ -731,6 +731,20 @@
    "severity": "blocking",
    "status": "pass",
    "detail": "单列定义=True / 无两列=True / 无 span2=True / 全卡占满=True / 左右两列布局保留=True / 契约 §12=True"
+  },
+  {
+   "id": "V48",
+   "rule": "数据契约 §17 四页一张表 + CB 简化口径删除 + 老存档 legacy 迁移",
+   "severity": "blocking",
+   "status": "pass",
+   "detail": "同表=True / legacy隐藏=True / UI清除=True / 引擎保留=True / 迁移=True / 组合排除=True / 契约=True"
+  },
+  {
+   "id": "V47",
+   "rule": "数据契约 §16 SLOPE 四页齐全 + 10 个细分技术因子四页统一（只增不减）",
+   "severity": "blocking",
+   "status": "pass",
+   "detail": "SLOPE4=True / 真源SLOPE=True / 共有段=True / 别名13=True / CB引擎=True / 活性=True / 保留3=True / 别名差异=True / 契约=True"
   },
   {
    "id": "V46",
@@ -1455,6 +1469,104 @@
     },
     {
      "name": "删掉契约 §12 条款 → 挡",
+     "actual": true,
+     "expect": true
+    }
+   ],
+   "failed": []
+  },
+  {
+   "id": "R40",
+   "case": "「恢复 CB 简化别名 / 删迁移 / 删 legacy 隐藏 / 删引擎分支 / 删契约」→ 必须全挡",
+   "rule": "数据契约 §17",
+   "status": "pass",
+   "checks": [
+    {
+     "name": "四页 buildFields/buildFuncs 不再分叉",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "legacy 项标记且不进 UI",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "CB 两页 UI 定义已删",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "引擎 legacy 分支仍可服务老存档",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "迁移真源齐备",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "组合页排除",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "删掉契约 §17 → 挡",
+     "actual": true,
+     "expect": true
+    }
+   ],
+   "failed": []
+  },
+  {
+   "id": "R39",
+   "case": "「删 SLOPE / 删 CB 引擎分支 / 删 3 个合并 / 合并 MACD 别名 / 删契约」→ 必须全挡",
+   "rule": "数据契约 §16",
+   "status": "pass",
+   "checks": [
+    {
+     "name": "四页都有 SLOPE case",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "真源 SLOPE 不再分 tool/index",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "10 细分来自共有段、3 简化项仅作 legacy",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "13 条细分别名共有",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "CB 两页引擎实现齐备",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "TECH_NEW 分支为活代码",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "3 个简化口径退出暴露层",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "MACD 两系统统一",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "删掉契约 §16 → 挡",
      "actual": true,
      "expect": true
     }
