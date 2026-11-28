@@ -1,11 +1,11 @@
 {
  "contract": "数据方法与契约.md",
- "contractSha1": "f208a1e3a586",
+ "contractSha1": "c1f6340176d9",
  "gate": "pass",
  "summary": {
   "blocking": {
-   "total": 110,
-   "passed": 110,
+   "total": 111,
+   "passed": 111,
    "failed": 0
   },
   "advisory": {
@@ -13,8 +13,8 @@
    "gaps": 0
   },
   "fixtures": {
-   "total": 40,
-   "passed": 40,
+   "total": 41,
+   "passed": 41,
    "failed": 0
   },
   "snapshots": 16
@@ -731,6 +731,13 @@
    "severity": "blocking",
    "status": "pass",
    "detail": "单列定义=True / 无两列=True / 无 span2=True / 全卡占满=True / 左右两列布局保留=True / 契约 §12=True"
+  },
+  {
+   "id": "V49",
+   "rule": "数据契约 §18 第一批条件类函数四页可编译可求值（纯新增）",
+   "severity": "blocking",
+   "status": "pass",
+   "detail": "声明5=True / 别名=True / 四页求值=True / IF短路=True / 无动态执行=True / 契约=True / 版本=True"
   },
   {
    "id": "V48",
@@ -1469,6 +1476,50 @@
     },
     {
      "name": "删掉契约 §12 条款 → 挡",
+     "actual": true,
+     "expect": true
+    }
+   ],
+   "failed": []
+  },
+  {
+   "id": "R41",
+   "case": "「删声明 / 删中文别名 / 删任一页求值 case / 改 IF 短路 / 删契约 / 跨 1.00」→ 必须全挡",
+   "rule": "数据契约 §18",
+   "status": "pass",
+   "checks": [
+    {
+     "name": "5 个函数来自真源共有段",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "12 条中文别名共有",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "四页求值 case 齐备且为活代码",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "IF 只求被选中的一支",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "不引入 eval / new Function",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "删掉契约 §18 → 挡",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "版本 0.9917 未跨 1.00",
      "actual": true,
      "expect": true
     }

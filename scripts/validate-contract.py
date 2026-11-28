@@ -1347,6 +1347,45 @@ console.log(JSON.stringify(out));
     _combo_excluded = ('if (key !== COMBO_KEY' in _mig)
     _rule17 = ('## §17 技术因子表四页完全一致' in text(root, '数据方法与契约.md')
                and '不得' in text(root, '数据方法与契约.md').split('## §17')[-1][:1400])
+    # ── v0.9917 第一批条件类函数 ────────────────────────────────────
+    _lib17 = text(root, 'common/expr-funcs.js')
+    _p17 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _fn5 = ['IF', 'CROSSOVER', 'CROSSUNDER', 'COUNTDAYS', 'BARSLAST']
+    _decl = (all(('"name":"' + k + '"') in _lib17 for k in _fn5)
+             and '"args":3' in _lib17 and '"args":2' in _lib17)
+    _alias17 = all(('"' + k + '":"' + v + '"') in _lib17 for k, v in
+                   [('如果','if'), ('金叉','crossover'), ('上穿','crossover'),
+                    ('死叉','crossunder'), ('满足天数','countdays'), ('距上次','barslast')])
+    # 活性：四页求值 case 必须是活代码，且语义关键片段齐全
+    _eval17 = all(all(k in text(root, f) for k in
+                      ["case 'if':", "case 'crossover': case 'crossunder':",
+                       "case 'countdays': case 'barslast':",
+                       'exprEvalAt(args[0], code, _q)',
+                       "fn === 'crossover'", '_last >= 0 ? _last : _n'])
+                  for f in _p17)
+    _short = all('_cv !== 0) ? exprEvalAt(args[1]' in text(root, f) for f in _p17)
+    _no_eval = all('new Function(' not in text(root, f) and 'eval(' not in text(root, f)
+                   for f in ['common/expr-funcs.js'] + _p17)
+    _rule18 = ('## §18 第一批条件类自定义函数' in text(root, '数据方法与契约.md')
+               and 'COUNTDAYS' in text(root, '数据方法与契约.md').split('## §18')[-1][:1400]
+               and '不得' in text(root, '数据方法与契约.md').split('## §18')[-1][:1400])
+    _ver17 = ('wufu-all-v0.9917' in text(root, 'sw.js')
+              and all('?v=9917' in text(root, f) for f in _p17))
+    add('V49', '数据契约 §18 第一批条件类函数四页可编译可求值（纯新增）', 'blocking',
+        _decl and _alias17 and _eval17 and _short and _no_eval and _rule18 and _ver17,
+        '声明5=%s / 别名=%s / 四页求值=%s / IF短路=%s / 无动态执行=%s / 契约=%s / 版本=%s'
+        % (_decl, _alias17, _eval17, _short, _no_eval, _rule18, _ver17))
+    fixture('R41', '「删声明 / 删中文别名 / 删任一页求值 case / 改 IF 短路 / 删契约 / 跨 1.00」→ 必须全挡',
+        '数据契约 §18', [
+        ('5 个函数来自真源共有段', _decl, True),
+        ('12 条中文别名共有', _alias17, True),
+        ('四页求值 case 齐备且为活代码', _eval17, True),
+        ('IF 只求被选中的一支', _short, True),
+        ('不引入 eval / new Function', _no_eval, True),
+        ('删掉契约 §18 → 挡', _rule18, True),
+        ('版本 0.9917 未跨 1.00', _ver17, True),
+    ])
+
     add('V48', '数据契约 §17 四页一张表 + CB 简化口径删除 + 老存档 legacy 迁移', 'blocking',
         _same_table and _legacy_hidden and _ui_clean and _alive_engine
         and _migrate_ok and _combo_excluded and _rule17,
