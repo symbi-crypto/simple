@@ -1369,8 +1369,54 @@ console.log(JSON.stringify(out));
     _rule18 = ('## §18 第一批条件类自定义函数' in text(root, '数据方法与契约.md')
                and 'COUNTDAYS' in text(root, '数据方法与契约.md').split('## §18')[-1][:1400]
                and '不得' in text(root, '数据方法与契约.md').split('## §18')[-1][:1400])
-    _ver17 = ('wufu-all-v0.9917' in text(root, 'sw.js')
-              and all('?v=9917' in text(root, f) for f in _p17))
+    _ver17 = bool(re.search(r'wufu-all-v0\.\d+', text(root, 'sw.js'))) \
+              and 'wufu-all-v1.00' not in text(root, 'sw.js') \
+              and all(re.search(r'\?v=99\d\d', text(root, f)) for f in _p17)
+    # ── v0.9918 第二批持仓/候选股上下文字段 ─────────────────────────
+    _lib18 = text(root, 'common/expr-funcs.js')
+    _p18 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _pos9 = ['is_holding', 'cur_weight', 'cur_rank', 'cooldown_left', 'hold_days',
+             'buy_px', 'buy_gain', 'pos_hi', 'buy_dd']
+    _decl18 = (all(('"id":"' + k + '"') in _lib18 for k in _pos9)
+               and 'FIELDS_POS' in _lib18 and 'POS_FIELD_IDS' in _lib18
+               and '"cat":"pos"' in _lib18 and 'clone(FIELDS_POS)' in _lib18)
+    _alias18 = ('"持有天数":"hold_days"' in _lib18 and '"当前排名":"cur_rank"' in _lib18
+                and '"买入后涨幅":"buy_gain"' in _lib18 and '"HOLDDAYS":"hold_days"' in _lib18)
+    # 活性：四页求值器必须真的有 posFieldAt 与分发分支，且 9 个 case 齐
+    _eval18 = all(all(k in text(root, f) for k in
+                      ['function posFieldAt(', 'if (POS_FIELD_IDS[id]) return posFieldAt(id, code, i);',
+                       'var ci = codes.indexOf(code)', 'case \'hold_days\':',
+                       'case \'buy_gain\':', 'case \'cur_rank\':', 'case \'cooldown_left\':',
+                       'lastSell[code]', 'params.cooldown_days'])
+                  for f in _p18)
+    _nan18 = all('hold && meta.buy_i !== undefined) ? (i - meta.buy_i) : NaN' in text(root, f)
+                 and 'hold && bp > 0 && cx > 0) ? (cx / bp - 1) : NaN' in text(root, f)
+                 for f in _p18)
+    _ui18 = all('["pos", "持仓"]' in text(root, f) for f in _p18)
+    # 无动态执行 / 不新增建仓状态
+    _no_eval18 = all('new Function(' not in text(root, f) and 'eval(' not in text(root, f)
+                     for f in ['common/expr-funcs.js'] + _p18)
+    _rule19 = ('## §19 第二批持仓 / 候选股上下文字段' in text(root, '数据方法与契约.md')
+               and '持有天数' in text(root, '数据方法与契约.md').split('## §19')[-1][:1500]
+               and '不得' in text(root, '数据方法与契约.md').split('## §19')[-1][:1500])
+    _ver18 = ('wufu-all-v0.9918' in text(root, 'sw.js')
+              and all('?v=9918' in text(root, f) for f in _p18))
+    add('V50', '数据契约 §19 第二批 9 个持仓上下文字段四页可编译可求值（纯新增）', 'blocking',
+        _decl18 and _alias18 and _eval18 and _nan18 and _ui18 and _no_eval18 and _rule19 and _ver18,
+        '声明9=%s / 别名=%s / 四页求值=%s / NaN约定=%s / UI分组=%s / 无动态执行=%s / 契约=%s / 版本=%s'
+        % (_decl18, _alias18, _eval18, _nan18, _ui18, _no_eval18, _rule19, _ver18))
+    fixture('R42', '「删字段声明 / 删别名 / 删任一页求值 / 改 NaN 约定 / 删 UI 分组 / 删契约 / 跨 1.00」→ 必须全挡',
+        '数据契约 §19', [
+        ('9 个字段来自真源共有段', _decl18, True),
+        ('中文与英文简写别名共有', _alias18, True),
+        ('四页 posFieldAt 与分发分支齐备', _eval18, True),
+        ('未持仓持仓类字段返回 NaN', _nan18, True),
+        ('四页公式编辑器有持仓分组', _ui18, True),
+        ('不引入 eval / new Function', _no_eval18, True),
+        ('删掉契约 §19 → 挡', _rule19, True),
+        ('版本 0.9918 未跨 1.00', _ver18, True),
+    ])
+
     add('V49', '数据契约 §18 第一批条件类函数四页可编译可求值（纯新增）', 'blocking',
         _decl and _alias17 and _eval17 and _short and _no_eval and _rule18 and _ver17,
         '声明5=%s / 别名=%s / 四页求值=%s / IF短路=%s / 无动态执行=%s / 契约=%s / 版本=%s'
@@ -1383,7 +1429,7 @@ console.log(JSON.stringify(out));
         ('IF 只求被选中的一支', _short, True),
         ('不引入 eval / new Function', _no_eval, True),
         ('删掉契约 §18 → 挡', _rule18, True),
-        ('版本 0.9917 未跨 1.00', _ver17, True),
+        ('版本 0.99xx 且未跨 1.00', _ver17, True),
     ])
 
     add('V48', '数据契约 §17 四页一张表 + CB 简化口径删除 + 老存档 legacy 迁移', 'blocking',

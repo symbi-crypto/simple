@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../common/theme.css">
 <script src="../common/theme.js"></script>
 <script src="../common/cond-ops.js"></script>
-<script src="../common/expr-migrate.js?v=9917"></script>
+<script src="../common/expr-migrate.js?v=9918"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>可转债量化回测系统</title>
@@ -1523,7 +1523,7 @@ window.WUFU_ST_ACTIVE = function () {
 <script>window.WUFU_DIVS = {"159902.SZ": [["2014-03-13", 0.02], ["2009-11-26", 0.1]], "159905.SZ": [["2024-12-20", 0.069], ["2024-11-28", 0.078], ["2024-10-29", 0.085], ["2024-09-26", 0.074]], "510500.SH": [["2026-07-14", 0.149], ["2026-01-15", 0.062], ["2025-01-15", 0.091], ["2024-05-16", 0.087]], "511030.SH": [["2024-12-23", 0.105], ["2024-06-11", 0.105], ["2023-07-04", 0.25], ["2022-06-23", 0.1], ["2021-12-14", 0.08], ["2021-07-30", 0.2], ["2020-12-16", 3.2], ["2019-07-12", 0.9]], "512720.SH": [["2023-12-22", 0.048], ["2023-09-22", 0.048]], "513530.SH": [["2026-10-16", 0.01], ["2026-09-11", 0.01], ["2026-08-14", 0.01], ["2026-07-17", 0.01], ["2026-06-12", 0.01], ["2026-05-15", 0.01], ["2026-04-17", 0.01], ["2026-03-20", 0.01], ["2026-02-25", 0.01], ["2026-01-20", 0.01], ["2025-12-12", 0.01], ["2025-11-14", 0.01], ["2025-10-17", 0.01], ["2025-09-12", 0.01], ["2025-08-15", 0.01], ["2025-07-11", 0.02], ["2025-06-13", 0.02]], "515210.SH": [["2025-12-23", 0.06], ["2024-12-23", 0.06], ["2023-12-27", 0.025], ["2022-12-26", 0.02], ["2021-12-24", 0.06]], "515450.SH": [["2026-09-08", 0.015], ["2026-07-14", 0.01], ["2025-12-12", 0.03], ["2025-07-14", 0.045], ["2024-12-16", 0.055], ["2024-07-19", 0.05], ["2023-12-15", 0.14], ["2022-12-09", 0.05], ["2021-11-12", 0.06]]};</script>
 <!-- 外置版：本块行情数据在 data/cb-data.gz（标签保留供兼容逻辑判断） -->
 <script id="wufuDataGz" type="text/plain"></script>
-<script src="../common/expr-funcs.js?v=9917"></script>
+<script src="../common/expr-funcs.js?v=9918"></script>
 <script>window.WufuExpr = window.WufuExprLib.create("cb-index");</script>
 <script>// ============================================================
 // js_engine.js — ETF动量轮动引擎（JavaScript 版）
@@ -2008,7 +2008,36 @@ window.WUFU_ST_ACTIVE = function () {
       if (id === 'premium') return prems[code];
       return null;
     }
+    // v0.9918 第二批：持仓 / 候选股上下文字段（契约 §19）
+    // 求值器本就在 backtest 闭包内，直接读 posMeta / rankMap / wOld / lastSell；
+    // 不新增任何引擎状态、不扩 ctx、不改既有求值路径。未持仓的持仓类字段返回 NaN。
+    var POS_FIELD_IDS = window.WufuExpr.POS_FIELD_IDS || {};
+    function posFieldAt(id, code, i) {
+      var ci = codes.indexOf(code), meta = posMeta[code] || {};
+      var hold = (ci >= 0 && wOld[ci] > 0) ? 1 : 0;
+      var cArr = closes[code], cx = (cArr && cArr[i] !== undefined) ? cArr[i] : NaN;
+      var _rm = (typeof rankMap !== 'undefined' && rankMap) ? rankMap : {};
+      var bp = meta.buy_px, hi = meta.hi;
+      switch (id) {
+        case 'is_holding': return hold;
+        case 'cur_weight': return hold ? wOld[ci] : 0;
+        case 'cur_rank': return _rm[code] !== undefined ? _rm[code] : 1e9;
+        case 'cooldown_left': {
+          var ls = lastSell[code];
+          if (ls === undefined) return 0;
+          var cd = +(params.cooldown_days) || 0;
+          return Math.max(0, cd - (i - ls));
+        }
+        case 'hold_days': return (hold && meta.buy_i !== undefined) ? (i - meta.buy_i) : NaN;
+        case 'buy_px': return (hold && bp > 0) ? bp : NaN;
+        case 'buy_gain': return (hold && bp > 0 && cx > 0) ? (cx / bp - 1) : NaN;
+        case 'pos_hi': return (hold && hi > 0) ? hi : NaN;
+        case 'buy_dd': return (hold && hi > 0 && cx > 0) ? (hi - cx) / hi : NaN;
+      }
+      return NaN;
+    }
     function exprFieldAt(id, code, i) {
+      if (POS_FIELD_IDS[id]) return posFieldAt(id, code, i);
       var _spec = EXPR_FACTOR_FIELDS[id];
       if (_spec !== undefined) {
         var _opt = (typeof _spec === "object") ? _spec : { window: _spec };
@@ -5495,7 +5524,7 @@ function openFormulaModal(opts) {
 function fmFillFields() {
   var fb = $("fmFields");
   fb.innerHTML = "";
-  [["price", "行情"], ["tech", "技术"]].forEach(function (cg) {
+  [["price", "行情"], ["tech", "技术"], ["pos", "持仓"]].forEach(function (cg) {
     var hd = document.createElement("div");
     hd.style.cssText = WufuTheme.sub("font-size:11px;color:§WFT0002§;margin:6px 0 3px");
     hd.textContent = cg[1] + "字段";
