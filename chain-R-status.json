@@ -4,7 +4,7 @@
   "dataAsOf": "2026-11-27",
   "goal": "2026-11-27",
   "source": "浏览器代点「一键更新行情」→ 东财 push2his 主源(f51-f61) / 腾讯 newfqkline 失败兜底 / 新浪美股(待探针)",
-  "validatedAt": "2026-11-29T07:49:42.713Z",
+  "validatedAt": "2026-11-29T12:28:12.093Z",
   "targets": {
     "wufuCbQPatch_v1": {
       "name": "可转债",
