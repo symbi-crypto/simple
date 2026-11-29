@@ -2908,7 +2908,7 @@
    "asOf": "2026-11-27",
    "format": "wufu-dash-cb-v1",
    "bytes": 34432,
-   "sha1": "0798516c2605",
+   "sha1": "2894dda88acd",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -2943,7 +2943,7 @@
    "asOf": "2026-11-27",
    "format": "wufu-dash-gold-v1",
    "bytes": 59967,
-   "sha1": "818c8368b238",
+   "sha1": "7871fe0f0cf3",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -2977,7 +2977,7 @@
    "asOf": "2026-11-27",
    "format": "wufu-dash-industry-v2",
    "bytes": 31889,
-   "sha1": "a9cf6a8301ad",
+   "sha1": "09f7bd8b9f9e",
    "fields": [
     "area",
     "availableAt",
@@ -3015,7 +3015,7 @@
    "asOf": "2026-11-27",
    "format": "wufu-dash-idx-v2",
    "bytes": 22167,
-   "sha1": "bc00cbe475cc",
+   "sha1": "08f23f256746",
    "fields": [
     "availableAt",
     "availableAtNote",
@@ -3044,7 +3044,7 @@
    "asOf": "2026-11-27",
    "format": "wufu-index-patch-v1",
    "bytes": 1899,
-   "sha1": "6004c843e3f4",
+   "sha1": "c9b138101fde",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -3072,7 +3072,7 @@
    "asOf": "2026-11-27",
    "format": "wufu-index-csi-patch-v1",
    "bytes": 1389,
-   "sha1": "fb341b894eae",
+   "sha1": "eb05b3fb9b29",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -3102,7 +3102,7 @@
    "asOf": "2026-11-27",
    "format": "wufu-dash-amount-v1",
    "bytes": 16903,
-   "sha1": "cdc55b05df1d",
+   "sha1": "8829ce41fb3d",
    "fields": [
     "10",
     "5",
@@ -3131,7 +3131,7 @@
    "asOf": "2026-11-27",
    "format": "us-etf-daily/1",
    "bytes": 1125296,
-   "sha1": "888016d7b273",
+   "sha1": "0ce48d4b5172",
    "fields": [
     "adjust",
     "availableAt",
@@ -3161,8 +3161,8 @@
    "status": "pass",
    "asOf": "2026-11-27",
    "format": "wufu-offline-state-v2",
-   "bytes": 3884362,
-   "sha1": "a14058475e1c",
+   "bytes": 3884386,
+   "sha1": "83a8a2c6beda",
    "fields": [
     "availableAt",
     "contract",
@@ -3180,8 +3180,8 @@
    "status": "pass",
    "asOf": "2026-11-27",
    "format": null,
-   "bytes": 312,
-   "sha1": "e8afcfb0ecb4",
+   "bytes": 335,
+   "sha1": "196088556c7a",
    "fields": [
     "cbNewSeries",
     "dataAsOf",
@@ -3197,7 +3197,7 @@
    "asOf": "2026-11-27",
    "format": null,
    "bytes": 664,
-   "sha1": "96e6be6ae23e",
+   "sha1": "230a890f6491",
    "fields": [
     "chain",
     "contract",
@@ -3214,7 +3214,7 @@
    "asOf": "2026-11-29",
    "format": null,
    "bytes": 299,
-   "sha1": "048974247b96",
+   "sha1": "caa028d82407",
    "fields": [
     "at",
     "byChain",
@@ -3227,7 +3227,7 @@
    "asOf": "2026-11-29",
    "format": null,
    "bytes": 143,
-   "sha1": "7c5284371738",
+   "sha1": "32d121aab86f",
    "fields": [
     "at",
     "chain",
@@ -3241,7 +3241,7 @@
    "asOf": "2026-11-29",
    "format": null,
    "bytes": 84,
-   "sha1": "68b8ee93c2bb",
+   "sha1": "8ee2b4ed0616",
    "fields": [
     "at",
     "chain",
@@ -3255,7 +3255,7 @@
    "asOf": "2026-11-29",
    "format": null,
    "bytes": 84,
-   "sha1": "2160b27a1c73",
+   "sha1": "e03ea7972d04",
    "fields": [
     "at",
     "chain",
@@ -3269,7 +3269,7 @@
    "asOf": "2026-11-29",
    "format": null,
    "bytes": 84,
-   "sha1": "268480946a6b",
+   "sha1": "8f1455bfacd8",
    "fields": [
     "at",
     "chain",
