@@ -12,9 +12,11 @@
 原则：
   · 只写算好的小 JSON，原始日线不进仓库、不进页面。
   · 抓不到就明确报错或标 null，绝不用示意值补位。
+  · v0.9923-datafix：上游整体不可达且有旧真值时按 §3.6 沿用真值 + 标 warning，
+    不置失败态，避免外部链红灯牵连链 R/L 主行情写回。
   · 口径写进 JSON：申万 2021 版 31 个一级行业指数，非东财细分板块。
 """
-import json, ssl, gzip, time, os, sys, datetime, urllib.request, urllib.error, traceback
+import json, ssl, gzip, time, os, sys, re, datetime, urllib.request, urllib.error, traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed, wait, ALL_COMPLETED
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -230,6 +232,24 @@ def window(days, years):
 
 # 三条链统一落库契约：L=本地 gz / A=东财+申万 / G=Yahoo+CBOE
 # 上游源不合并，合并的是"快照带哪条链、哪天、失败是否沿用真值"这套契约。
+def has_usable_snapshot(name):
+    """链降级判定：只有「旧快照存在 + 非失败态 + dataAsOf 合法」才允许沿用上次真值。
+
+    与 scripts/pull-snapshots.py 的 valid() 同口径，绝不把失败态/空壳当真值。
+    """
+    p = os.path.join(ROOT, name)
+    try:
+        if os.path.getsize(p) < 200:
+            return False
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
+        if not isinstance(d, dict) or d.get("ok") is False:
+            return False
+        return bool(re.match(r"^\d{4}-\d{2}-\d{2}$", str(d.get("dataAsOf") or "")[:10]))
+    except Exception:
+        return False
+
+
 OVERSEAS_SNAPSHOTS = {"gold-daily.json", "us-etf-daily.json"}
 
 
@@ -370,7 +390,11 @@ def build_industry():
     ok.sort(key=lambda x: x["code"])
     print("申万一级日线成功", len(ok), "/", len(boards), flush=True)
     if len(ok) < 25:
-        raise RuntimeError("仅 %d 个申万一级行业拿到 >=220 根日线，拒绝生成空壳" % len(ok))
+        if has_usable_snapshot("industry-daily.json"):
+            WARN.append("申万一级行业：本次仅 %d/31 拿到日线（源方未发布/出口限流），沿用上次真值" % len(ok))
+            print("行业宽度：沿用上次真值（不写空壳）", flush=True)
+            return
+        raise RuntimeError("仅 %d 个申万一级行业拿到 >=220 根日线且无上次真值，拒绝生成空壳" % len(ok))
     if len(ok) < len(boards):
         WARN.append("申万一级行业日线成功 %d/%d，热力图按实际成功数全铺" % (len(ok), len(boards)))
 
@@ -587,7 +611,13 @@ def build_gold():
     good = [s for s in syms if len(S[s]) > 200]
     print("黄金源成功", [(s, len(S[s])) for s in syms])
     if len(good) < 4:
-        raise RuntimeError("核心资产仅 %d/5 成功，拒绝生成黄金空壳" % len(good))
+        # 上游（Yahoo）整体不可达：不写空壳、不置失败态，沿用上次真值并如实标注。
+        # 停在 partial 降级，避免一条外部链红灯把链 R/L 已抓到的主行情整批拦下。
+        if has_usable_snapshot("gold-daily.json"):
+            WARN.append("黄金看板：Yahoo 核心资产仅 %d/5 可用（源方未发布/出口 403），本次沿用上次真值，未编造" % len(good))
+            print("黄金看板：沿用上次真值（不写空壳）", flush=True)
+            return
+        raise RuntimeError("核心资产仅 %d/5 成功且无上次真值可沿用，拒绝生成黄金空壳" % len(good))
 
     G = gvz_series()
     A = au_series()
