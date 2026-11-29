@@ -34,48 +34,37 @@
     'VOL': ['VOL', CLOSE, '20', 0], '\u6536\u76ca\u6ce2\u52a8\u7387': ['VOL', CLOSE, '20', 0],
     'BIAS': ['BIAS', CLOSE, '20', 0], '\u4e56\u79bb\u7387': ['BIAS', CLOSE, '20', 0]
   };
-  // v0.9916：CB 老简化口径（MACD(20) / KDJ(9) / 布林线(20)）→ legacy 只读名。
-  // 只匹配「函数名 + 单个数字参数」这一种形态：
-  //   · MACD(12,26,9) 是 ETF 细分写法，不动；裸字段写法不动（见下方说明）。
-  //   · CB 简化口径与细分实现不等价（简化是 N 日均值 / %B），没有等价改写，
-  //     所以保留原引擎 case，仅换名，数值一字不变。
-  var LEGACY_MAP = {
-    'MACD': 'CB_MACD', 'KDJ': 'CB_KDJ',
-    '\u5e03\u6797\u7ebf': 'CB_BOLL'
-  };
-  // 老策略里以「内置因子对象」形式存的简化口径（factors:[{kind:'macd',window:20}]）
-  var LEGACY_KIND = { macd: 'cb_macd', kdj: 'cb_kdj', boll: 'cb_boll' };
-  function migrateLegacyKinds(v) {
+  // v0.9921：3 个简化口径已彻底移除。老存档**不自动改写**（避免静默改数值），
+  // 改为「清晰报错 + 改法提示」：公式层由四页 fmValidate 调用 legacyHint()，
+  // 内置因子对象层由 migrateStore 收集 lastLegacyKinds，四页 loadStored 后提示。
+  var lastLegacyKinds = [];
+  var LEGACY_KINDS = ['macd', 'kdj', 'boll', 'cb_macd', 'cb_kdj', 'cb_boll'];
+  var LEGACY_NAMES = 'CB_MACD|CB_KDJ|CB_BOLL|cb_macd|cb_kdj|cb_boll|MACD(单数字)|KDJ(单数字)|布林线(单数字)';
+  var LEGACY_MSG = ('可转债旧的 3 个简化口径（MACD/KDJ/布林线）已移除；'
+                  + '请改用细分技术因子：MACD_DIF(12,26,9) / KDJ_K(9,3,3) / BOLL_UP(20,2)。'
+                  + '老存档不会自动改写，也不会沿用旧数值，请手动重设该条件。');
+  var LEGACY_CALL_RE = /(?:^|[^A-Za-z0-9_])(CB_MACD|CB_KDJ|CB_BOLL|cb_macd|cb_kdj|cb_boll)\s*\(/;
+  var LEGACY_SIMPLE_RE = /(?:^|[^A-Za-z0-9_])(MACD|KDJ|布林线)\s*\(\s*\d+(?:\.\d+)?\s*\)/;
+  var LEGACY_BARE_RE = /(?:^|[^A-Za-z0-9_])(cb_macd|cb_kdj|cb_boll)(?![A-Za-z0-9_])/;
+  function legacyHint(src) {
+    if (typeof src !== 'string' || !src) return null;
+    if (LEGACY_CALL_RE.test(src) || LEGACY_SIMPLE_RE.test(src) || LEGACY_BARE_RE.test(src))
+      return LEGACY_MSG;
+    return null;
+  }
+  function findLegacyKinds(v, acc) {
+    acc = acc || [];
     if (Object.prototype.toString.call(v) === '[object Array]') {
-      for (var i = 0; i < v.length; i++) migrateLegacyKinds(v[i]);
-      return;
+      for (var i = 0; i < v.length; i++) findLegacyKinds(v[i], acc);
+      return acc;
     }
     if (v && typeof v === 'object') {
       Object.keys(v).forEach(function (k) {
-        if (k === 'kind' && LEGACY_KIND[v[k]]) v[k] = LEGACY_KIND[v[k]];
-        else migrateLegacyKinds(v[k]);
+        if (k === 'kind' && LEGACY_KINDS.indexOf(v[k]) >= 0 && acc.indexOf(v[k]) < 0) acc.push(v[k]);
+        else findLegacyKinds(v[k], acc);
       });
     }
-  }
-  function migrateLegacyExpr(src) {
-    if (typeof src !== 'string' || !src) return src;
-    var out = '', i = 0, n = src.length;
-    while (i < n) {
-      var ch = src.charAt(i);
-      if (!IDCH.test(ch)) { out += ch; i++; continue; }
-      var j = i;
-      while (j < n && IDCH.test(src.charAt(j))) j++;
-      var tok = src.slice(i, j), rep = LEGACY_MAP[tok];
-      var call = rep ? scanCall(src, i, j) : null;
-      if (rep && call) {
-        var ps = call.args.split(',').map(trim);
-        if (ps.length === 1 && isNum(ps[0])) {
-          out += rep + '(' + trim(ps[0]) + ')'; i = call.end; continue;
-        }
-      }
-      out += tok; i = j;
-    }
-    return out;
+    return acc;
   }
 
   // 组合页专用：保留中文函数名，补「后复权收盘价」（引擎口径），绝不改函数名
@@ -180,6 +169,7 @@
 
   function migrateStore(keys) {
     var total = 0;
+    lastLegacyKinds = [];
     var all = (keys || STORES).slice();
     // 组合存档无论调用方传了哪些键，都必须按专用规则补齐参数（否则老公式在新版会编译报错）
     if (all.indexOf(COMBO_KEY) < 0) all.push(COMBO_KEY);
@@ -193,8 +183,10 @@
       migrateAny(obj, null, key === COMBO_KEY ? migrateComboExpr : migrateExpr);
       // v0.9916：CB 策略库 / 共享因子库里的老简化口径换名为 legacy 只读名（幂等）
       if (key !== COMBO_KEY && (key === 'wufu_cb_strategies_v1' || key === 'wufu_factor_lib_v1')) {
-        migrateAny(obj, null, migrateLegacyExpr);
-        migrateLegacyKinds(obj);
+        // v0.9921：不改写，只收集，供四页 loadStored 给出清晰提示
+        var hit = findLegacyKinds(obj);
+        for (var hi = 0; hi < hit.length; hi++)
+          if (lastLegacyKinds.indexOf(hit[hi]) < 0) lastLegacyKinds.push(hit[hi]);
       }
       var after = JSON.stringify(obj);
       if (after !== before) {
@@ -207,8 +199,9 @@
   window.WufuExprMigrate = {
     migrateExpr: migrateExpr, migrateComboExpr: migrateComboExpr,
     migrateAny: migrateAny, migrateStore: migrateStore,
-    migrateLegacyExpr: migrateLegacyExpr, migrateLegacyKinds: migrateLegacyKinds,
-    LEGACY_MAP: LEGACY_MAP, LEGACY_KIND: LEGACY_KIND,
-    STORES: STORES, COMBO_KEY: COMBO_KEY, MAP: MAP, COMBO_MAP: COMBO_MAP
+    legacyHint: legacyHint, findLegacyKinds: findLegacyKinds,
+    LEGACY_KINDS: LEGACY_KINDS, LEGACY_MSG: LEGACY_MSG,
+    STORES: STORES, COMBO_KEY: COMBO_KEY, MAP: MAP, COMBO_MAP: COMBO_MAP,
+    get lastLegacyKinds() { return lastLegacyKinds.slice(); }
   };
 })();

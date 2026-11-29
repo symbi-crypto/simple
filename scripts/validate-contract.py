@@ -1538,6 +1538,57 @@ console.log(JSON.stringify(out));
         ('版本 0.99xx 且未跨 1.00', _ver17, True),
     ])
 
+    # ── v0.9921：§16/§17 旧断言改按「简化口径彻底删净」语义覆盖 ──
+    _lib21 = text(root, 'common/expr-funcs.js')
+    _mig21 = text(root, 'common/expr-migrate.js')
+    _cb21 = ['cb/tool.html', 'cb/index.html']
+    _p21 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _gone21 = all(k not in _lib21 for k in [
+        'FIELDS_TECH_LEGACY', 'FUNCS_TECH_LEGACY', '"id":"cb_macd"',
+        '"name":"CB_MACD"', '"name":"CB_KDJ"', '"name":"CB_BOLL"',
+        "'CB_MACD':", "'CB_KDJ':", "'CB_BOLL':"])
+    _engine21 = all(all(k not in text(root, f) for k in [
+        'cb_macd:', "case 'cb_macd':", 'kind === "cb_macd"',
+        'kind === "cb_kdj"', 'kind === "cb_boll"', 'CB_MACD', 'CB_KDJ', 'CB_BOLL'])
+        for f in _cb21)
+    _mig_gone21 = all(k not in _mig21 for k in [
+        'LEGACY_MAP', 'var LEGACY_KIND = ', 'migrateLegacyExpr', 'migrateLegacyKinds',
+        "'MACD': 'CB_MACD'", "LEGACY_KIND[v[k]]"]) \
+        and all(k in _mig21 for k in [
+        'function legacyHint(', 'function findLegacyKinds(', 'lastLegacyKinds',
+        'LEGACY_MSG', '请改用细分技术因子',
+        'legacyHint: legacyHint', 'findLegacyKinds: findLegacyKinds'])
+    _hint21 = all('window.WufuExprMigrate.legacyHint(src)' in text(root, f)
+                  and 'if (_lg) return { ok: false, msg: _lg };' in text(root, f)
+                  and 'lastLegacyKinds' in text(root, f) for f in _p21)
+    # 覆盖（在 V48 / V47 / R39 / R40 使用前）
+    _keep3 = _gone21
+    _alias_split = _gone21
+    _tech_common = ('FIELDS_TECH_COMMON' in _lib21 and 'FUNCS_TECH_COMMON' in _lib21
+                    and _gone21 and 'FIELDS_TECH_CB' not in _lib21 and 'FUNCS_TECH_CB' not in _lib21)
+    _legacy_hidden = _gone21
+    _alive_engine = _engine21
+    _migrate_ok = _mig_gone21 and _hint21
+    _ui_clean = all('macd:      { label: "MACD"' not in text(root, f)
+                    and 'label: "MACD",        wMin' not in text(root, f)
+                    for f in _cb21)
+    _rule22 = ('## §22 可转债自定义因子字段回退' in text(root, '数据方法与契约.md')
+               and '必须' in text(root, '数据方法与契约.md').split('## §22')[-1][:1800]
+               and '不得' in text(root, '数据方法与契约.md').split('## §22')[-1][:1800])
+    _t49 = all('FIELDS.length' in text(root, f) for f in _p21)  # 结构性占位，见 Node 验证
+    add('V53', '数据契约 §22 CB 简化口径彻底删净 + 字段/函数表构成 + 老存档清晰报错', 'blocking',
+        _gone21 and _engine21 and _mig_gone21 and _hint21 and _rule22,
+        '真源删净=%s / 引擎删净=%s / 迁移改提示=%s / 四页提示=%s / 契约=%s'
+        % (_gone21, _engine21, _mig_gone21, _hint21, _rule22))
+    fixture('R45', '「恢复任一简化口径字段/函数/引擎分支 / 恢复自动改写 / 删清晰报错 / 删契约 §22」→ 必须全挡',
+        '数据契约 §22', [
+        ('真源 3 简化项删净', _gone21, True),
+        ('CB 两页引擎残留清零', _engine21, True),
+        ('迁移不再自动改写且改法提示齐备', _mig_gone21, True),
+        ('四页公式层与存档层提示齐备', _hint21, True),
+        ('删掉契约 §22 → 挡', _rule22, True),
+    ])
+
     add('V48', '数据契约 §17 四页一张表 + CB 简化口径删除 + 老存档 legacy 迁移', 'blocking',
         _same_table and _legacy_hidden and _ui_clean and _alive_engine
         and _migrate_ok and _combo_excluded and _rule17,
@@ -1546,10 +1597,10 @@ console.log(JSON.stringify(out));
     fixture('R40', '「恢复 CB 简化别名 / 删迁移 / 删 legacy 隐藏 / 删引擎分支 / 删契约」→ 必须全挡',
         '数据契约 §17', [
         ('四页 buildFields/buildFuncs 不再分叉', _same_table, True),
-        ('legacy 项标记且不进 UI', _legacy_hidden, True),
+        ('legacy 段已删净', _legacy_hidden, True),
         ('CB 两页 UI 定义已删', _ui_clean, True),
-        ('引擎 legacy 分支仍可服务老存档', _alive_engine, True),
-        ('迁移真源齐备', _migrate_ok, True),
+        ('引擎 legacy 分支已删净', _alive_engine, True),
+        ('迁移改为清晰报错提示', _migrate_ok, True),
         ('组合页排除', _combo_excluded, True),
         ('删掉契约 §17 → 挡', _rule17, True),
     ])
@@ -1563,11 +1614,11 @@ console.log(JSON.stringify(out));
         '数据契约 §16', [
         ('四页都有 SLOPE case', _slope4, True),
         ('真源 SLOPE 不再分 tool/index', _lib_slope, True),
-        ('10 细分来自共有段、3 简化项仅作 legacy', _tech_common, True),
+        ('10 细分来自共有段、3 简化项已删净', _tech_common, True),
         ('13 条细分别名共有', _alias13, True),
         ('CB 两页引擎实现齐备', _cb_impl, True),
         ('TECH_NEW 分支为活代码', _cb_live, True),
-        ('3 个简化口径退出暴露层', _keep3, True),
+        ('3 个简化口径彻底删净', _keep3, True),
         ('MACD 两系统统一', _alias_split, True),
         ('删掉契约 §16 → 挡', _rule16, True),
     ])
