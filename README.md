@@ -21,6 +21,18 @@
 
 # 附：版本日志
 
+## v0.9924（角标数据日期随周更前进）
+
+- **线上问题**：仓库行情已同步到 2026-11-27、黄金看板显示 11-27，右上角「数据 … → 11-20」却不动。
+  两条链路不同：看板读小 JSON（`dash-source.js` 远端 6s / 本地 12s），角标读本机行情补丁，
+  靠 `state.json` 补回；而 `state.json` 近 4MB，`hub-core.js` 统一只给 3.5s 超时，
+  国内移动侧必超时；且 `state.json` 不在 `sw.js` network-first 白名单，强刷拿到的仍是缓存旧份。
+- **修复**：`hub-core.js` 改为「三路到达即择优 apply」，同域 12s / 跨域 8s、用 `usedAsOf` 防重复，
+  首份到达就刷新角标、更晚到达的更优份再补一次（apply/覆盖层/补丁重放均幂等）；
+  `state.json` 纳入 SW network-first；`header.js` 的 CACHE 从历史遗留 0.9915 统一到 0.9924。
+- **数值口径一字未改**，字段表 / 函数表 / 回测引擎 / 数据快照全不动，默认回测 A/B Δ=0。
+  版本按规则继续 0.9924，未跨 1.00。
+
 ## v0.9923（修复字段栏全空 + 真源 JS 同版）
 
 - **线上问题**：v0.9922 把字段栏渲染改为读 `WufuExpr.FIELD_CATS`，但 SW 通用 fetch 用 `ignoreSearch:true`，`common/expr-funcs.js` 又不在 network-first 白名单 → 强刷后新 HTML 配旧 JS → 旧 JS 无 `FIELD_CATS` → `|| []` → 字段栏 0 按钮。上轮浏览器验证禁用了 SW，绕开了这条真实路径，检查漏掉。

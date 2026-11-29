@@ -12,7 +12,7 @@
    · v0.84：index-daily.json 纳入日更，dash-source.js 已入 LIST；看板快照优先取 GitHub（跨域请求
      由同源判断直接放行、不进 Cache Storage），拉不到才回退包内副本。
    ============================================================ */
-var CACHE = "wufu-all-v0.9923";
+var CACHE = "wufu-all-v0.9924";
 
 var LIST = [
   "index.html", "icon.svg", "manifest.webmanifest", "sw.js", "README.md",
@@ -102,7 +102,7 @@ self.addEventListener("fetch", function (e) {
        ignoreSearch 让「首次只开首页就断网」也能打开体检页，不必先联网进过一次。 */
     /* 日频剩余规模快照：整包可能只换数据、不升 CACHE 版本，
        必须 network-first，否则 cache-first 会让按钮永远读到旧快照 */
-    if (/\/(cb-scale-daily|cb-daily|index-daily|gold-daily|industry-daily|market-amount|us-etf-daily)\.json$/.test(u.pathname)) {
+    if (/\/(cb-scale-daily|cb-daily|index-daily|gold-daily|industry-daily|market-amount|us-etf-daily|state)\.json$/.test(u.pathname)) {
       try {
         var fresh = await fetch(req);
         if (fresh && fresh.ok) {
@@ -118,7 +118,7 @@ self.addEventListener("fetch", function (e) {
       return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
     }
     /* v0.69d：主文档、看板 HTML 与 common 下看板脚本均 network-first（v0.83 加 dash-source.js）。
-       u.pathname 不含 query，所以带 ?v=9923 的请求同样命中本分支并回写无 query 的缓存键。 */
+       u.pathname 不含 query，所以带 ?v=9924 的请求同样命中本分支并回写无 query 的缓存键。 */
     if (/\/(etf|cb)\/tool\.html$/.test(u.pathname) || /\/(etf|cb)\/(dashboard|gold)\.html$/.test(u.pathname) || /\/combos\/index\.html$/.test(u.pathname) || /\/common\/(range|dashboard|gold|industry|dash-source|expr-funcs|expr-migrate)\.js$/.test(u.pathname)) {
       try {
         var fresh2 = await fetch(req);

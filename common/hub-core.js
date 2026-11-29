@@ -10,6 +10,7 @@
    v0.53 · state.json 顶层的 overrides（修复点 + ETF 新增标的）每次打开都作为最后一层
         覆盖：只读本机补丁、只改修复类字段与 custom，行情 days 与本机更晚数据不动
    任何一路失败都静默跳过，不弹窗、不阻塞、断网照常打开。
+   v0.9924 · state.json 大文件超时放宽 + 到达即补（不再等齐三路），角标日期随包/云端前进。
    ============================================================ */
 (function () {
   "use strict";
@@ -160,21 +161,29 @@
     return changed;
   }
   function run() {
+    /* v0.9924：state.json 近 4MB，国内移动侧 3.5s 必超时；且 Promise.all 会被最慢
+       一路拖住整批。改成「每路到达即择优 apply」：站点自带先到先补，GitHub 稍后
+       到达更新的那份再补一次（apply/applyOverrides/重放补丁都是幂等的）。 */
     var urls = [];
-    try { urls.push(new URL("state.json?__swcache=1", siteRoot()).href); } catch (e) { }
-    GH_REMOTE.forEach(function (u) { urls.push(u); });
+    var stamp = Date.now();
+    try { urls.push(new URL("state.json?__swcache=1&t=" + stamp, siteRoot()).href); } catch (e) { }
+    GH_REMOTE.forEach(function (u) { urls.push(u + "?t=" + stamp); });
     if (!urls.length) return;
-    /* 包内 / 仓库几路一起问，按「数据止」挑最新的一份，只补一次、只重放一次 */
-    Promise.all(urls.map(function (u) { return getJSON(u, 3500); }))
-      .then(function (list) {
-        var best = null;
-        list.forEach(function (j) {
-          if (!j || !j.localStorage || typeof j.localStorage !== "object") return;
-          if (!best || asof(j) > asof(best)) best = j;
-        });
-        if (best) return Promise.resolve(apply(best)).then(function () { return applyOverrides(best); });
-        return null;
-      }).catch(function () { });
+    var usedAsOf = "";
+    function consider(j) {
+      if (!j || !j.localStorage || typeof j.localStorage !== "object") return;
+      var a = asof(j);
+      if (!a || (usedAsOf && a <= usedAsOf)) return;
+      usedAsOf = a;
+      try {
+        Promise.resolve(apply(j)).then(function () { return applyOverrides(j); })
+          .catch(function () { });
+      } catch (e) { }
+    }
+    urls.forEach(function (u, idx) {
+      /* 同域那份给 12s（大文件），跨域 CDN 给 8s；任一失败静默跳过不阻塞 */
+      getJSON(u, idx === 0 ? 12000 : 8000).then(consider).catch(function () { });
+    });
   }
   try { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); }
   catch (e) { try { run(); } catch (e2) { } }
