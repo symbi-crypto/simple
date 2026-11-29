@@ -1399,7 +1399,7 @@ console.log(JSON.stringify(out));
                  for f in _p18)
     # v0.9920：字段栏完整回退 3 组中文分类（含持仓字段组）
     # v0.9922：字段栏分组读真源（ETF 3 组 / CB 4 组），不再内嵌三组
-    _ui18 = all('(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
+    _ui18 = all('var _cats = (_E && _E.FIELD_CATS' in text(root, f)
                 and 'b.textContent = f.cn;' in text(root, f)
                 for f in _p18)
     # 无动态执行 / 不新增建仓状态
@@ -1433,7 +1433,7 @@ console.log(JSON.stringify(out));
         'fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help'])
         and 'b.textContent = fn.cn' not in text(root, f)
         and 'fmInsertFunc(fn.cn' not in text(root, f)
-        and '(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
+        and 'var _cats = (_E && _E.FIELD_CATS' in text(root, f)
         and 'FM_QUICK' not in text(root, f)
         for f in _p19)
     _help19 = all('fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help' in text(root, f)
@@ -1458,7 +1458,7 @@ console.log(JSON.stringify(out));
     # ── v0.9920 字段栏维持中文（§21）──────────────────────────────
     _p20 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
     _field_cn = all(all(k in text(root, f) for k in [
-        '(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {',
+        'var _cats = (_E && _E.FIELD_CATS',
         'hd.textContent = cg[1];',
         'return f.cat === cg[0] && !f.legacy;',
         'b.textContent = f.cn; b.title = f.help;',
@@ -1468,7 +1468,7 @@ console.log(JSON.stringify(out));
         'placeholder="如 MA(后复权收盘价,10)>1"'])
         and 'f.sub ===' not in text(root, f)
         and 'FM_QUICK' not in text(root, f)
-        and '(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
+        and 'var _cats = (_E && _E.FIELD_CATS' in text(root, f)
         and 'b.textContent = f.id' not in text(root, f)
         for f in _p20)
     _func_still_en = all('(window.WufuExpr.FUNC_CATS || []).forEach(function (cg) {' in text(root, f)
@@ -1616,7 +1616,7 @@ console.log(JSON.stringify(out));
     _alias22 = all(('"' + k + '":"' + v + '"' in _l22) for k, v in
                    [('双低','dbl_low'),('转股价值','conv_val'),('乖离率','c_vs_ma'),
                     ('年化波动率','vol'),('涨跌幅','roc'),('收盘价','close')])
-    _ui22 = all('(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
+    _ui22 = all('var _cats = (_E && _E.FIELD_CATS' in text(root, f)
                 for f in _p22)
     _removed22 = ('CB_REMOVED' in _m22 and 'CB_REMOVED_MSG' in _m22
                   and '不会自动改写，也不会沿用旧数值' in _m22
@@ -1627,6 +1627,28 @@ console.log(JSON.stringify(out));
                and '不得' in text(root, '数据方法与契约.md').split('## §23')[-1][:2000])
     # 覆盖 V48 的「四页一张表」旧语义：现在字段表按 sys 分叉是预期
     _same_table = _fork22 and _etf22
+    # ── v0.9923：字段栏绝不空 + 真源 JS 同版 ──────────────────────
+    _p23 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _fb23 = all(all(k in text(root, f) for k in [
+        'var _cats = (_E && _E.FIELD_CATS',
+        '[["base", "基础因子"], ["hist", "历史因子"], ["tech", "技术因子"], ["pos", "持仓字段"]]',
+        '[["price", "行情字段"], ["tech", "技术字段"], ["pos", "持仓字段"]]',
+        'if (_rendered === 0 && _all.length) _all.forEach(_mkBtn);',
+        '字段表加载中，请强刷一次页面']) for f in _p23)
+    _sw23 = ('|expr-funcs|expr-migrate)\\.js$/' in text(root, 'sw.js'))
+    _rule24 = ('## §24 公式编辑器字段栏不得为空' in text(root, '数据方法与契约.md')
+               and '必须' in text(root, '数据方法与契约.md').split('## §24')[-1][:1600]
+               and '不得' in text(root, '数据方法与契约.md').split('## §24')[-1][:1600])
+    add('V55', '数据契约 §24 字段栏三层兜底 + sw.js 真源同版', 'blocking',
+        _fb23 and _sw23 and _rule24,
+        '兜底=%s / SW=%s / 契约=%s' % (_fb23, _sw23, _rule24))
+    fixture('R47', '「删兜底分组表 / 删平铺保底 / 删 SW 白名单 / 删契约 §24」→ 必须全挡',
+        '数据契约 §24', [
+        ('四页三层兜底齐备', _fb23, True),
+        ('sw.js network-first 含两个真源', _sw23, True),
+        ('删掉契约 §24 → 挡', _rule24, True),
+    ])
+
     add('V54', '数据契约 §23 CB 字段表 = 基础22+历史7+技术10+持仓9 = 48（ETF/函数表不动）', 'blocking',
         _seg22 and _cats22 and _fork22 and _eff22 and _alias22 and _ui22
         and _removed22 and _no_move22 and _etf22 and _rule23,

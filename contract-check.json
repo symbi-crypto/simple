@@ -1,11 +1,11 @@
 {
  "contract": "数据方法与契约.md",
- "contractSha1": "ed7e866ac782",
+ "contractSha1": "d93d6371539e",
  "gate": "pass",
  "summary": {
   "blocking": {
-   "total": 116,
-   "passed": 116,
+   "total": 117,
+   "passed": 117,
    "failed": 0
   },
   "advisory": {
@@ -13,8 +13,8 @@
    "gaps": 0
   },
   "fixtures": {
-   "total": 46,
-   "passed": 46,
+   "total": 47,
+   "passed": 47,
    "failed": 0
   },
   "snapshots": 16
@@ -759,6 +759,13 @@
    "severity": "blocking",
    "status": "pass",
    "detail": "声明5=True / 别名=True / 四页求值=True / IF短路=True / 无动态执行=True / 契约=True / 版本=True"
+  },
+  {
+   "id": "V55",
+   "rule": "数据契约 §24 字段栏三层兜底 + sw.js 真源同版",
+   "severity": "blocking",
+   "status": "pass",
+   "detail": "兜底=True / SW=True / 契约=True"
   },
   {
    "id": "V54",
@@ -1682,6 +1689,30 @@
     },
     {
      "name": "版本 0.99xx 且未跨 1.00",
+     "actual": true,
+     "expect": true
+    }
+   ],
+   "failed": []
+  },
+  {
+   "id": "R47",
+   "case": "「删兜底分组表 / 删平铺保底 / 删 SW 白名单 / 删契约 §24」→ 必须全挡",
+   "rule": "数据契约 §24",
+   "status": "pass",
+   "checks": [
+    {
+     "name": "四页三层兜底齐备",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "sw.js network-first 含两个真源",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "删掉契约 §24 → 挡",
      "actual": true,
      "expect": true
     }
