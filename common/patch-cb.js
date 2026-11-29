@@ -126,6 +126,8 @@
       if (window.WufuHub && window.WufuHub.DateSync) window.WufuHub.DateSync.paint("cb", lc);
       else { var bd = document.getElementById("dbDate"); if (bd) bd.textContent = "数据 " + D.calendar[0] + " → " + lc; }
     } catch (e) { }
+    /* v0.9925：行情补丁重放后，让「我的策略」缓存与卡片按新的日历末日重算 */
+    try { if (window.WufuUI && window.WufuUI.onDataUpdated) window.WufuUI.onDataUpdated(); } catch (e2) { }
     return true;
   }
 

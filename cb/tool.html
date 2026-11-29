@@ -5,9 +5,9 @@
 <link rel="stylesheet" href="../common/theme.css">
 <script src="../common/theme.js"></script>
 <script src="../common/cond-ops.js"></script>
-<script src="../common/expr-migrate.js?v=9924"></script>
-<script src="../common/research-gate.js?v=9924"></script>
-<script src="../common/instrument-rules.js?v=9924"></script>
+<script src="../common/expr-migrate.js?v=9925"></script>
+<script src="../common/research-gate.js?v=9925"></script>
+<script src="../common/instrument-rules.js?v=9925"></script>
 
 <script>/* 体检视图首屏：在解析系统页 DOM 之前就隐藏品牌头/功能tab/返回按钮，
    避免慢网络下先闪出一整套「回测系统」壳（此前靠文件尾部脚本运行时注入，CB 1.5MB 时尤其明显） */
@@ -33,7 +33,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E7490'/%3E%3Ctext x='16' y='23' font-size='17' text-anchor='middle' fill='%23fff' font-family='serif'%3E福%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="../common/health-common.css">
-<script src="../common/range.js?v=9924"></script>
+<script src="../common/range.js?v=9925"></script>
 <style>
 :root{
   --bg:var(--c-bg); --card:var(--c-surface); --line:var(--c-line);
@@ -1854,7 +1854,7 @@ window.WUFU_ST_ACTIVE = function () {
 <script>window.WUFU_DIVS = {"159902.SZ": [["2014-03-13", 0.02], ["2009-11-26", 0.1]], "159905.SZ": [["2024-12-20", 0.069], ["2024-11-28", 0.078], ["2024-10-29", 0.085], ["2024-09-26", 0.074]], "510500.SH": [["2026-07-14", 0.149], ["2026-01-15", 0.062], ["2025-01-15", 0.091], ["2024-05-16", 0.087]], "511030.SH": [["2024-12-23", 0.105], ["2024-06-11", 0.105], ["2023-07-04", 0.25], ["2022-06-23", 0.1], ["2021-12-14", 0.08], ["2021-07-30", 0.2], ["2020-12-16", 3.2], ["2019-07-12", 0.9]], "512720.SH": [["2023-12-22", 0.048], ["2023-09-22", 0.048]], "513530.SH": [["2026-10-16", 0.01], ["2026-09-11", 0.01], ["2026-08-14", 0.01], ["2026-07-17", 0.01], ["2026-06-12", 0.01], ["2026-05-15", 0.01], ["2026-04-17", 0.01], ["2026-03-20", 0.01], ["2026-02-25", 0.01], ["2026-01-20", 0.01], ["2025-12-12", 0.01], ["2025-11-14", 0.01], ["2025-10-17", 0.01], ["2025-09-12", 0.01], ["2025-08-15", 0.01], ["2025-07-11", 0.02], ["2025-06-13", 0.02]], "515210.SH": [["2025-12-23", 0.06], ["2024-12-23", 0.06], ["2023-12-27", 0.025], ["2022-12-26", 0.02], ["2021-12-24", 0.06]], "515450.SH": [["2026-09-08", 0.015], ["2026-07-14", 0.01], ["2025-12-12", 0.03], ["2025-07-14", 0.045], ["2024-12-16", 0.055], ["2024-07-19", 0.05], ["2023-12-15", 0.14], ["2022-12-09", 0.05], ["2021-11-12", 0.06]]};</script>
 <!-- 外置版：本块行情数据在 data/cb-data.gz（标签保留供兼容逻辑判断） -->
 <script id="wufuDataGz" type="text/plain"></script>
-<script src="../common/expr-funcs.js?v=9924"></script>
+<script src="../common/expr-funcs.js?v=9925"></script>
 <script>window.WufuExpr = window.WufuExprLib.create("cb-tool");</script>
 <script>// ============================================================
 // js_engine.js — ETF动量轮动引擎（JavaScript 版）
@@ -9826,14 +9826,14 @@ function renderKpis(r) {
     var m = loadStored();
     if (!m[stCurName]) return;
     ensureData(function () {
-      applyParams(m[stCurName], stCurName);
+      applyParams(liveParams(m[stCurName]), stCurName);
       stepTo(2);
       moveRotOnly(activeView);
       setFoldByMode();
       renderSelSummary();
       scheduleRun();
       $("stDetail").style.display = "none";
-      showNotice("已应用策略参数并回测：" + stCurName);
+      showNotice("已应用策略参数并按最新行情日回测：" + stCurName);
       try { history.replaceState(null, "", "#/" + (activeView === "rebalance" ? "rebalance" : (activeView === "dca" ? "dca" : "rotation"))); } catch (e) { }
     });
   });
@@ -9882,7 +9882,46 @@ function renderKpis(r) {
   });
 
   // ---------- 已保存策略页（列表 + 详情，实时回测） ----------
+
+  // ---------- [FIX 策略随行情更新] v0.9925 · 与 ETF 系统同款 ----------
+  // 背景：getParams() 把 end_date 写进策略库；行情增量回放后日历变长，策略却仍按旧 end_date
+  // 截断，净值/持仓/最近调仓日都停在旧末日。策略库是「持续跟踪」用途，固定区间回测用回测页。
+  // 口径：一律跟随最新行情末日，无例外；曾手动设过更早结束日的旧策略同样按最新末日重算。
+  function liveLastDate() {
+    try { return (D && D.calendar && D.calendar.length) ? D.calendar[D.calendar.length - 1] : ""; }
+    catch (e) { return ""; }
+  }
+  function dataAsOf() {
+    try { return liveLastDate() + "|" + ((D && D.calendar) ? D.calendar.length : 0); } catch (e) { return ""; }
+  }
+  function liveParams(p) {
+    if (!p || typeof p !== "object") return p;
+    var q = Object.assign({}, p), last = liveLastDate();
+    if (!last) return q;
+    delete q._end_fixed;                             // 旧存档可能残留固定区间标记，一律忽略
+    q.end_date = last;                              // 所有已保存策略一律跟随最新行情末日
+    if (q.dca_end_date) q.dca_end_date = last;      // 定投结束日同样跟随
+    return q;
+  }
+  // 行情增量/纠正落地后调用：清策略结果缓存并重绘当前策略页
+  var _lastAsOfSeen = "";
+  function onDataUpdated() {
+    var a = dataAsOf();
+    if (!a || a === _lastAsOfSeen) return;
+    _lastAsOfSeen = a;
+    Object.keys(stRes).forEach(function (k) { delete stRes[k]; delete stResAsOf[k]; });
+    try { if (typeof scheduleDateRange === "function") scheduleDateRange(); } catch (e) {}
+    try {
+      var vs = $("viewStrategies");
+      if (vs && getComputedStyle(vs).display !== "none") {
+        renderStrategyList();
+        if (stCurName && $("stDetail") && $("stDetail").style.display !== "none") showStrategyDetail(stCurName);
+      }
+    } catch (e) {}
+  }
+
   var stRes = {};   // name -> backtest 结果缓存
+  var stResAsOf = {};  // name -> 计算时的数据指纹（日历末日+长度），行情一变即失效
   function fmtDate(iso) {
     if (!iso) return "历史策略";
     var d = new Date(iso);
@@ -10027,7 +10066,8 @@ function renderKpis(r) {
         }
         var res = null;
         try {
-          res = stRes[k2] || engine.backtest(D, m[k2]); stRes[k2] = res;
+          res = (stResAsOf[k2] === dataAsOf()) ? stRes[k2] : engine.backtest(D, liveParams(m[k2]));
+          stRes[k2] = res; stResAsOf[k2] = dataAsOf();
         } catch (e) { res = null; }
         if (res) {
           var line;
@@ -10159,9 +10199,10 @@ function showStrategyDetail(name) {
     if (m[name].mode === "dca" || m[name].dca_freq !== undefined) { showDCADetail(name); return; }
     var res = null;
     try {
-      res = stRes[name];
+      res = (stResAsOf[name] === dataAsOf()) ? stRes[name] : null;
       if (!res) {
-        res = engine.backtest(D, m[name]);
+        res = engine.backtest(D, liveParams(m[name]));
+        stResAsOf[name] = dataAsOf();
       }
       stRes[name] = res;
     } catch (e2) {
@@ -10242,7 +10283,7 @@ function showStrategyDetail(name) {
         var v = stStart.value || "2017-01-03";
         m[name].start_date = v;
         storeAll(m);
-        delete stRes[name];
+        delete stRes[name]; delete stResAsOf[name];
         showStrategyDetail(name);   // 按新起始日期重跑回测，最新投资额随之重算
         return;
       };
@@ -12291,6 +12332,9 @@ function showStrategyDetail(name) {
     scheduleRun: scheduleRun,
     getData: function () { return D; },
     ensureData: ensureData,
+    onDataUpdated: onDataUpdated,
+    dataAsOf: dataAsOf,
+    liveParams: liveParams,
     renderKpis: renderKpis
   };
 
@@ -12348,6 +12392,17 @@ function showStrategyDetail(name) {
   try{ var sv=$("saveSt"); if(sv)sv.addEventListener("click",function(){setTimeout(refresh,800);}); }catch(e){}
   try{ ["wufuUpdRun","odRefreshCal"].forEach(function(id){var b=$(id);if(b)b.addEventListener("click",function(){setTimeout(refresh,7000);});}); }catch(e){}
   window.__hubRefreshCurves=refresh;
+  /* v0.9925：随包/云端 state.json 异步到达、补丁重放后，策略缓存与曲线快照都要跟着行情走。
+     多时间点兜底：补丁重放可能晚于首次派发，页面数据 D 也可能稍后才就绪。 */
+  window.addEventListener("wufu:bundled-ready", function () {
+    [0, 300, 1200, 3000].forEach(function (t) {
+      setTimeout(function () {
+        try { onDataUpdated(); } catch (e) {}
+        try { if (window.__hubRefreshCurves) window.__hubRefreshCurves(); } catch (e) {}
+      }, t);
+    });
+  });
+
 
   /* 工具页视图模式：?view=health|strategies|combo
      隐藏功能导航条与「← 首页」，只显示目标视图；其余一律保持系统页原样 */
