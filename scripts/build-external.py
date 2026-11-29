@@ -261,6 +261,8 @@ def derive_available_at(asof, name):
     return d + ("T16:00:00-05:00" if name in OVERSEAS_SNAPSHOTS else "T15:00:00+08:00")
 
 
+UNMODELED_REF = "数据契约落地台账.md §5 未建模项清单（集中维护，本快照只做指向）"
+
 CHAIN_OF = {
     "industry-daily.json": "A", "market-amount.json": "A",
     "gold-daily.json": "G", "index-gz2000.json": "I",
@@ -297,6 +299,11 @@ def save(name, obj):
             obj["source"] = CHAIN_OF[name] + " 链生成（源详见 note / warnings）"
         if not isinstance(obj.get("warnings"), list):
             obj["warnings"] = []
+        # §4.1 / §2.1：契约字段随快照一起写，杜绝生成器重写后 U1/U2 红灯
+        if not obj.get("unmodeled"):
+            obj["unmodeled"] = UNMODELED_REF
+        if "crossCheck" not in obj:
+            obj["crossCheck"] = None   # 单源显式标注，绝不伪造 matched
         if not obj.get("basis"):
             obj["basis"] = BASIS_EXT.get(name, {})
         # P1④：角色 / 交叉核验 / 冷却标注（运行时派生，不改数值）

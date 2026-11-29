@@ -115,35 +115,6 @@ jobs:
             exit "$rc"
           fi
 
-      # 诊断：日志 zip 被细粒度 token 策略 403 挡住时，把门禁失败原因写进 annotation
-      - name: 门禁诊断摘要（只读，写进 annotation）
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json, subprocess
-          try:
-              c = json.load(open('contract-check.json', encoding='utf-8'))
-              info = {
-                  'gate': c.get('gate'),
-                  'failedBlocking': [x.get('id') for x in c.get('failedBlocking', [])][:8],
-                  'failedFixtures': [x.get('id') for x in c.get('failedFixtures', [])][:8],
-                  'gaps': [x.get('id') for x in c.get('gaps', [])][:8],
-                  'degrade': (c.get('degradeSummary') or {}).get('level'),
-                  'degradeExit': (c.get('degradeSummary') or {}).get('exitCode'),
-              }
-              print('::warning::WUFU_DIAG_REPORT ' + json.dumps(info, ensure_ascii=False))
-          except Exception as e:
-              print('::warning::WUFU_DIAG_REPORT_ERR ' + str(e)[:200])
-          r = subprocess.run(['python3', 'scripts/release-gate.py', '--root', '.',
-                              '--strict', '--degrade-exit'],
-                             capture_output=True, text=True)
-          msg = ('rc=%s | out=%s | err=%s' % (
-              r.returncode,
-              (r.stdout or '').strip().replace('\n', ' ')[-260:],
-              (r.stderr or '').strip().replace('\n', ' ')[-420:]))
-          print('::warning::WUFU_DIAG_GATE ' + msg[:850])
-          PY
-
       - name: 有变化才提交（没变化不触发 Netlify 构建）
         if: always() && steps.gate.outcome == 'success'
         run: |

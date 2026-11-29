@@ -48,6 +48,10 @@ jobs:
                   print('  CSI', len(d.get('codes',[])), '只 · 缺口日', d.get('missingDates'))
           PY
 
+      - name: 补齐数据快照契约字段（unmodeled / crossCheck）
+        if: always()
+        run: python3 scripts/fix-snapshot-contract.py
+
       - name: 数据契约门禁（失败不绿灯）
         id: gate
         if: always()

@@ -8,6 +8,8 @@ const read = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch
 /* 三条链统一落库契约：L=本地 gz / A=东财+申万 / G=Yahoo+CBOE。
    上游源不合并，合并的是快照契约（chain / contract / source / dataAsOf / warnings）。 */
 const CHAIN_OF = { 'cb-daily.json': 'L', 'index-daily.json': 'L' };
+/* §4.1 / §2.1：契约字段随快照一起写，避免生成器重写后丢键触发 U1/U2 门禁红灯 */
+const UNMODELED_REF = '数据契约落地台账.md §5 未建模项清单（集中维护，本快照只做指向）';
 /* v0.87 / P1：契约字段单一收口。旧链标识升级为对象；source/warnings/basis/sourceRole 补齐。
    业务数值一个不动，note / sampleNote / trendNote 一律保留。 */
 const BASIS_CB = { unit: '元 / %', adjust: '不复权收盘价、转股价值与溢价率',
@@ -24,6 +26,8 @@ const stamp = (p, o) => {
     if (!Array.isArray(o.warnings)) o.warnings = [];
     if (!o.basis) o.basis = BASIS_CB;
     if (!o.sourceRole) o.sourceRole = 'primary';
+    if (!o.unmodeled) o.unmodeled = UNMODELED_REF;
+    if (!('crossCheck' in o)) o.crossCheck = null;   // 单源显式标注，绝不伪造 matched
   }
   return o;
 };

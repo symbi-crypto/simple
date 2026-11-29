@@ -192,6 +192,8 @@ out = {
     'chain': 'L',
     'contract': {'chain': 'L', 'formatVersion': 2, 'minClient': 'v0.87'},
     'source': '本地 common/index.gz 基线 + state.json 日更增量 + 链 I 真值（index-gz2000 / index-csi-patch）',
+    'unmodeled': '数据契约落地台账.md §5 未建模项清单（集中维护，本快照只做指向）',
+    'crossCheck': None,   # §2.1 单源显式标注，绝不伪造 matched
     'availableAt': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
     'availableAtNote': '本次生成完成的真实时刻（§2.5，不推算历史）',
     'warnings': [],
