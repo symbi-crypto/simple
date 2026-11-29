@@ -96,6 +96,10 @@ jobs:
         if: always()
         run: python3 scripts/merge-chain-status.py || true
 
+      - name: 补齐数据快照契约字段（unmodeled / crossCheck）
+        if: always()
+        run: python3 scripts/fix-snapshot-contract.py
+
       - name: 数据契约门禁（失败不绿灯）
         id: gate
         if: always()
