@@ -23,62 +23,19 @@
  "failedFixtures": [],
  "gaps": [],
  "degradeSummary": {
-  "level": "partial",
-  "total": 8,
+  "level": "none",
+  "total": 0,
   "counts": {
    "source_unpublished": 0,
-   "fetch_failed": 8,
+   "fetch_failed": 0,
    "session_incomplete": 0,
    "stale_fallback": 0,
    "cross_source_divergent": 0,
    "known_gap": 0,
    "unclassified": 0
   },
-  "byFile": {
-   "gold-daily.json": {
-    "count": 1,
-    "classes": [
-     "fetch_failed"
-    ],
-    "level": "partial"
-   },
-   "industry-daily.json": {
-    "count": 1,
-    "classes": [
-     "fetch_failed"
-    ],
-    "level": "partial"
-   },
-   "external-warnings-A.json": {
-    "count": 1,
-    "classes": [
-     "fetch_failed"
-    ],
-    "level": "partial"
-   },
-   "external-warnings-G.json": {
-    "count": 1,
-    "classes": [
-     "fetch_failed"
-    ],
-    "level": "partial"
-   },
-   "external-warnings-I.json": {
-    "count": 1,
-    "classes": [
-     "fetch_failed"
-    ],
-    "level": "partial"
-   },
-   "external-warnings.json": {
-    "count": 3,
-    "classes": [
-     "fetch_failed"
-    ],
-    "level": "partial"
-   }
-  },
-  "exitCode": 2
+  "byFile": {},
+  "exitCode": 0
  },
  "assertions": [
   {
@@ -93,7 +50,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.cb-daily.json",
@@ -114,7 +71,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.gold-daily.json",
@@ -135,7 +92,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.industry-daily.json",
@@ -156,7 +113,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.index-daily.json",
@@ -177,7 +134,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.index-gz2000.json",
@@ -198,7 +155,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.index-csi-patch.json",
@@ -219,7 +176,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.market-amount.json",
@@ -240,7 +197,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-16"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B3.us-etf-daily.json",
@@ -261,7 +218,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B1.sync-status.json",
@@ -275,7 +232,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B1.chain-R-status.json",
@@ -289,7 +246,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-27"
   },
   {
    "id": "B1.external-warnings.json",
@@ -303,7 +260,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-21"
+   "detail": "asOf=2026-11-29"
   },
   {
    "id": "B1.external-warnings-L.json",
@@ -317,7 +274,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-29"
   },
   {
    "id": "B1.external-warnings-A.json",
@@ -331,7 +288,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-29"
   },
   {
    "id": "B1.external-warnings-G.json",
@@ -345,7 +302,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-20"
+   "detail": "asOf=2026-11-29"
   },
   {
    "id": "B1.external-warnings-I.json",
@@ -359,14 +316,14 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-11-21"
+   "detail": "asOf=2026-11-29"
   },
   {
    "id": "B5",
    "rule": "§3.4 截止日一致性护栏",
    "severity": "blocking",
    "status": "pass",
-   "detail": "index=2026-11-20 amount=2026-11-20 guard=True"
+   "detail": "index=2026-11-27 amount=2026-11-27 guard=True"
   },
   {
    "id": "A1",
@@ -2948,10 +2905,10 @@
  "files": {
   "cb-daily.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-dash-cb-v1",
-   "bytes": 34447,
-   "sha1": "5a06b5fd8199",
+   "bytes": 34432,
+   "sha1": "0798516c2605",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -2983,14 +2940,13 @@
   },
   "gold-daily.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-dash-gold-v1",
-   "bytes": 60243,
-   "sha1": "775a94fb9282",
+   "bytes": 59967,
+   "sha1": "818c8368b238",
    "fields": [
     "availableAt",
     "availableAtBasis",
-    "availableAtNote",
     "basis",
     "chain",
     "contract",
@@ -2999,6 +2955,7 @@
     "dataAsOf",
     "degradeLevel",
     "format",
+    "generatedAt",
     "kpi",
     "note",
     "pos",
@@ -3008,6 +2965,7 @@
     "shGold",
     "source",
     "sourceRole",
+    "sourceRoleBasis",
     "trend",
     "unmodeled",
     "warningClasses",
@@ -3016,15 +2974,14 @@
   },
   "industry-daily.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-dash-industry-v2",
-   "bytes": 32210,
-   "sha1": "7b893c9b2479",
+   "bytes": 31889,
+   "sha1": "a9cf6a8301ad",
    "fields": [
     "area",
     "availableAt",
     "availableAtBasis",
-    "availableAtNote",
     "basis",
     "boardCount",
     "boardTotal",
@@ -3035,6 +2992,7 @@
     "dataAsOf",
     "degradeLevel",
     "format",
+    "generatedAt",
     "heat",
     "heatbar",
     "indicators",
@@ -3046,6 +3004,7 @@
     "sampleNote",
     "source",
     "sourceRole",
+    "sourceRoleBasis",
     "unmodeled",
     "warningClasses",
     "warnings"
@@ -3053,20 +3012,18 @@
   },
   "index-daily.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-dash-idx-v2",
-   "bytes": 22534,
-   "sha1": "38c82c72a287",
+   "bytes": 22167,
+   "sha1": "bc00cbe475cc",
    "fields": [
     "availableAt",
-    "availableAtBasis",
     "availableAtNote",
     "basis",
     "chain",
     "contract",
     "coverage",
     "crossCheck",
-    "crossCheckNote",
     "dataAsOf",
     "degradeLevel",
     "format",
@@ -3084,27 +3041,27 @@
   },
   "index-gz2000.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-index-patch-v1",
-   "bytes": 1770,
-   "sha1": "7a9d2e1d6137",
+   "bytes": 1899,
+   "sha1": "6004c843e3f4",
    "fields": [
     "availableAt",
     "availableAtBasis",
-    "availableAtNote",
     "baselineLastDate",
     "basis",
     "chain",
     "contract",
     "crossCheck",
-    "crossCheckNote",
     "dataAsOf",
     "days",
     "degradeLevel",
     "format",
+    "generatedAt",
     "note",
     "source",
     "sourceRole",
+    "sourceRoleBasis",
     "unmodeled",
     "warningClasses",
     "warnings"
@@ -3112,14 +3069,13 @@
   },
   "index-csi-patch.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-index-csi-patch-v1",
-   "bytes": 1621,
-   "sha1": "e41374bb40e0",
+   "bytes": 1389,
+   "sha1": "fb341b894eae",
    "fields": [
     "availableAt",
     "availableAtBasis",
-    "availableAtNote",
     "basis",
     "chain",
     "codes",
@@ -3129,11 +3085,13 @@
     "dataAsOf",
     "degradeLevel",
     "format",
+    "generatedAt",
     "missingDates",
     "note",
     "series",
     "source",
     "sourceRole",
+    "sourceRoleBasis",
     "unmodeled",
     "warningClasses",
     "warnings"
@@ -3141,28 +3099,28 @@
   },
   "market-amount.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-dash-amount-v1",
-   "bytes": 16990,
-   "sha1": "a38887ac8c3f",
+   "bytes": 16903,
+   "sha1": "cdc55b05df1d",
    "fields": [
     "10",
     "5",
     "availableAt",
     "availableAtBasis",
-    "availableAtNote",
     "basis",
     "chain",
     "contract",
     "crossCheck",
-    "crossCheckNote",
     "dataAsOf",
     "degradeLevel",
     "format",
+    "generatedAt",
     "note",
     "ok",
     "source",
     "sourceRole",
+    "sourceRoleBasis",
     "unmodeled",
     "warningClasses",
     "warnings"
@@ -3170,14 +3128,13 @@
   },
   "us-etf-daily.json": {
    "status": "pass",
-   "asOf": "2026-11-16",
+   "asOf": "2026-11-27",
    "format": "us-etf-daily/1",
-   "bytes": 1123058,
-   "sha1": "811f403f87f0",
+   "bytes": 1125296,
+   "sha1": "888016d7b273",
    "fields": [
     "adjust",
     "availableAt",
-    "availableAtBasis",
     "availableAtNote",
     "basis",
     "chain",
@@ -3185,7 +3142,6 @@
     "commonDays",
     "contract",
     "crossCheck",
-    "crossCheckNote",
     "dataAsOf",
     "degradeLevel",
     "format",
@@ -3203,25 +3159,29 @@
   },
   "state.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": "wufu-offline-state-v2",
-   "bytes": 2817863,
-   "sha1": "fe58f5e71b53",
+   "bytes": 3884362,
+   "sha1": "a14058475e1c",
    "fields": [
+    "availableAt",
+    "contract",
     "dataAsOf",
+    "degradeLevel",
     "exportedAt",
     "format",
     "localStorage",
     "note",
-    "origin"
+    "origin",
+    "warningClasses"
    ]
   },
   "sync-status.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": null,
    "bytes": 312,
-   "sha1": "e684afc31fb3",
+   "sha1": "e8afcfb0ecb4",
    "fields": [
     "cbNewSeries",
     "dataAsOf",
@@ -3234,10 +3194,10 @@
   },
   "chain-R-status.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-27",
    "format": null,
    "bytes": 664,
-   "sha1": "08d7f7206f0e",
+   "sha1": "96e6be6ae23e",
    "fields": [
     "chain",
     "contract",
@@ -3251,10 +3211,10 @@
   },
   "external-warnings.json": {
    "status": "pass",
-   "asOf": "2026-11-21",
+   "asOf": "2026-11-29",
    "format": null,
-   "bytes": 862,
-   "sha1": "7798b3041c54",
+   "bytes": 299,
+   "sha1": "048974247b96",
    "fields": [
     "at",
     "byChain",
@@ -3264,10 +3224,10 @@
   },
   "external-warnings-L.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-29",
    "format": null,
    "bytes": 143,
-   "sha1": "c37477dda843",
+   "sha1": "7c5284371738",
    "fields": [
     "at",
     "chain",
@@ -3278,10 +3238,10 @@
   },
   "external-warnings-A.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-29",
    "format": null,
-   "bytes": 158,
-   "sha1": "eec30590b757",
+   "bytes": 84,
+   "sha1": "68b8ee93c2bb",
    "fields": [
     "at",
     "chain",
@@ -3292,10 +3252,10 @@
   },
   "external-warnings-G.json": {
    "status": "pass",
-   "asOf": "2026-11-20",
+   "asOf": "2026-11-29",
    "format": null,
-   "bytes": 177,
-   "sha1": "509de2ed2577",
+   "bytes": 84,
+   "sha1": "2160b27a1c73",
    "fields": [
     "at",
     "chain",
@@ -3306,10 +3266,10 @@
   },
   "external-warnings-I.json": {
    "status": "pass",
-   "asOf": "2026-11-21",
+   "asOf": "2026-11-29",
    "format": null,
-   "bytes": 180,
-   "sha1": "c436b13af612",
+   "bytes": 84,
+   "sha1": "268480946a6b",
    "fields": [
     "at",
     "chain",
