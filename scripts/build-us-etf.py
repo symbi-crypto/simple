@@ -3,7 +3,8 @@
 
 首次：2012-01-03 起全量抓 5 只（文章主段 2012-2024 完整可验）。
 之后：只读已有 us-etf-daily.json，从各自末日+1 追加，不重算历史。
-任何一只抓取失败 -> 保留该只已有真值、写 warnings、整步红灯（不绿灯伪装）。
+任何一只抓取失败 -> 保留该只已有真值、写 stale_fallback warning（部分降级，不置失败态、不红灯）；
+仅当「首次生成且无旧真值」才真正失败，绝不摆空壳。
 数据源统一为东财前复权（fqt=1），不引入 Yahoo，避免混用复权口径。
 """
 import json, os, sys, time, datetime, urllib.request, urllib.parse
@@ -121,9 +122,10 @@ def main():
                    len(merged), len(rows) if prev else len(merged)), flush=True)
         except Exception as e:
             msg = '%s 抓取失败：%s: %s' % (sym, type(e).__name__, str(e)[:150])
-            errs.append(msg)
             out['warnings'].append(msg)
-            if prev:  # 沿用上次真值，不摆空壳
+            if prev:
+                # 源方抖动：沿用上次真值、标部分降级即可，不置失败态、不进 errs。
+                # 否则整步红灯 → 门禁拒收 ok:false → 链 R/L 主行情被整批拦下。
                 out['series'][sym] = old['series'][sym]
                 out['symbols'].append({'sym': sym, 'secid': secid,
                                        'name': old['series'][sym]['name'],
@@ -131,6 +133,9 @@ def main():
                                        'bars': len(prev), 'added': 0,
                                        'stale': True})
                 out['warnings'].append('%s 沿用上次真值，末日 %s' % (sym, prev[-1][0]))
+            else:
+                # 首次生成且一只都抓不到：没有任何真值可沿用，真失败。
+                errs.append(msg)
             print(msg, flush=True)
 
     dates = [s['to'] for s in out['symbols']]
@@ -159,7 +164,7 @@ def main():
             if any(k in s for k in ks): return e
         return 'unclassified'
     out['warningClasses'] = [_cls(w) for w in out['warnings']]
-    out['degradeLevel'] = 'partial' if out['warnings'] else 'none'
+    out['degradeLevel'] = 'full' if errs else ('partial' if out['warnings'] else 'none')
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print('写出 %s %d 字节 | dataAsOf=%s | 共同交易日=%d | ok=%s' %
