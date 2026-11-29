@@ -1398,8 +1398,8 @@ console.log(JSON.stringify(out));
                  and 'hold && bp > 0 && cx > 0) ? (cx / bp - 1) : NaN' in text(root, f)
                  for f in _p18)
     # v0.9920：字段栏完整回退 3 组中文分类（含持仓字段组）
-    _ui18 = all('[["price", "行情"], ["tech", "技术"], ["pos", "持仓"]]' in text(root, f)
-                and 'hd.textContent = cg[1] + "字段";' in text(root, f)
+    # v0.9922：字段栏分组读真源（ETF 3 组 / CB 4 组），不再内嵌三组
+    _ui18 = all('(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
                 and 'b.textContent = f.cn;' in text(root, f)
                 for f in _p18)
     # 无动态执行 / 不新增建仓状态
@@ -1418,7 +1418,8 @@ console.log(JSON.stringify(out));
     _cats = all(k in _lib19 for k in [
         'var FUNC_CATS = ', 'var FUNC_META = ', 'FUNC_CATS: FUNC_CATS,',
         '"ref","日期回溯"', '"cross","金叉死叉"']) \
-            and all(k not in _lib19 for k in ['FIELD_CATS', 'FIELD_SUB', 'FIELD_ZH'])
+            and 'var FIELD_CATS = ' in _lib19 \
+            and all(k not in _lib19 for k in ['FIELD_SUB', 'FIELD_ZH'])
     _alias_kept = all(k in _lib19 for k in ['"涨幅":"roc"', '"净值涨幅":"nav_roc"',
                       '"均线":"ma"', '"乖离率":"bias"', '"金叉":"crossover"',
                       '"是否持仓":"is_holding"', '"布林带上线":"boll_up"']) \
@@ -1432,7 +1433,7 @@ console.log(JSON.stringify(out));
         'fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help'])
         and 'b.textContent = fn.cn' not in text(root, f)
         and 'fmInsertFunc(fn.cn' not in text(root, f)
-        and 'FIELD_CATS' not in text(root, f)
+        and '(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
         and 'FM_QUICK' not in text(root, f)
         for f in _p19)
     _help19 = all('fn.zh + "\uff08" + fn.name + "\uff09\uff1a" + fn.help' in text(root, f)
@@ -1457,8 +1458,8 @@ console.log(JSON.stringify(out));
     # ── v0.9920 字段栏维持中文（§21）──────────────────────────────
     _p20 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
     _field_cn = all(all(k in text(root, f) for k in [
-        '[["price", "行情"], ["tech", "技术"], ["pos", "持仓"]].forEach(function (cg) {',
-        'hd.textContent = cg[1] + "字段";',
+        '(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {',
+        'hd.textContent = cg[1];',
         'return f.cat === cg[0] && !f.legacy;',
         'b.textContent = f.cn; b.title = f.help;',
         'f.win ? (f.cn + "(" + f.win.join(",") + ")") : f.cn',
@@ -1467,7 +1468,7 @@ console.log(JSON.stringify(out));
         'placeholder="如 MA(后复权收盘价,10)>1"'])
         and 'f.sub ===' not in text(root, f)
         and 'FM_QUICK' not in text(root, f)
-        and 'FIELD_CATS' not in text(root, f)
+        and '(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
         and 'b.textContent = f.id' not in text(root, f)
         for f in _p20)
     _func_still_en = all('(window.WufuExpr.FUNC_CATS || []).forEach(function (cg) {' in text(root, f)
@@ -1576,6 +1577,73 @@ console.log(JSON.stringify(out));
                and '必须' in text(root, '数据方法与契约.md').split('## §22')[-1][:1800]
                and '不得' in text(root, '数据方法与契约.md').split('## §22')[-1][:1800])
     _t49 = all('FIELDS.length' in text(root, f) for f in _p21)  # 结构性占位，见 Node 验证
+    # ── v0.9922：§23 CB 字段表对齐因子管理面板 ──────────────────────
+    _l22 = text(root, 'common/expr-funcs.js')
+    _m22 = text(root, 'common/expr-migrate.js')
+    _cb22 = ['cb/tool.html', 'cb/index.html']
+    _p22 = ['etf/tool.html', 'etf/index.html', 'cb/tool.html', 'cb/index.html']
+    _base22 = ["prem_now","close","dbl_low","bond_floor","bond_prem","issue_scale",
+               "prev_close","open","high","low","amount_now","volume_now","conv_val",
+               "chg_pct","turnover_now","list_days","remain_y","redeem_ratio","zt_flag",
+               "dt_flag","remain_scale","ytm"]
+    _hist22 = ["roc","c_vs_ma","ma","volume","amount","turnover","vol"]
+    _tech22 = ["macd_dif","macd_dea","macd_bar","kdj_rsv","kdj_k","kdj_d","kdj_j",
+               "boll_up","boll_mid","boll_dn"]
+    _seg22 = all(('"id":"' + k + '"') in _l22 for k in _base22 + _hist22)
+    _cats22 = ('var FIELD_CATS = ' in _l22 and '"base", "基础因子"' in _l22
+               and '"hist", "历史因子"' in _l22 and '"技术因子"' in _l22
+               and 'FIELD_CATS: FIELD_CATS[sys]' in _l22)
+    _fork22 = ("if (sys === 'cb')" in _l22 and 'FIELDS_CB_BASE' in _l22
+               and 'FIELDS_CB_HIST' in _l22
+               and 'FIELDS_HEAD.concat(clone(FIELDS_MID)' in _l22
+               and _l22.count('clone(FIELDS_POS)') >= 2)
+    def _effseg(f):
+        _t = text(root, f); _i = _t.find('var EXPR_FACTOR_FIELDS = {')
+        if _i < 0: return ''
+        _a = _t.find('{', _i); _d = 0; _e = -1
+        for _q in range(_a, len(_t)):
+            if _t[_q] == '{': _d += 1
+            elif _t[_q] == '}':
+                _d -= 1
+                if _d == 0: _e = _q; break
+        return _t[_i:_e+1] if _e > 0 else ''
+    _eff22 = all(all((k + ': ') in _effseg(f) for k in
+                     [x for x in _base22 if x not in ('close','open','high','low')] + _hist22)
+                 and all(x not in _effseg(f) for x in
+                     ['nav_roc:', 'bias:', 'avg_corr:', 'rsi:', 'atr:', 'ma_lag:'])
+                 and all((k + ': ') in _effseg(f) for k in _tech22)
+                 for f in _cb22)
+    _alias22 = all(('"' + k + '":"' + v + '"' in _l22) for k, v in
+                   [('双低','dbl_low'),('转股价值','conv_val'),('乖离率','c_vs_ma'),
+                    ('年化波动率','vol'),('涨跌幅','roc'),('收盘价','close')])
+    _ui22 = all('(window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {' in text(root, f)
+                for f in _p22)
+    _removed22 = ('CB_REMOVED' in _m22 and 'CB_REMOVED_MSG' in _m22
+                  and '不会自动改写，也不会沿用旧数值' in _m22
+                  and 'if (CB_REMOVED_RE.test(src)) return CB_REMOVED_MSG;' in _m22)
+    _no_move22 = ('LEGACY_MAP' not in _m22 and 'migrateLegacyExpr' not in _m22)
+    _etf22 = ('FIELDS_HEAD.concat' in _l22 and 'FUNCS_HEAD.concat([SLOPE_ITEM]' in _l22)
+    _rule23 = ('## §23 可转债公式字段表对齐因子管理面板' in text(root, '数据方法与契约.md')
+               and '不得' in text(root, '数据方法与契约.md').split('## §23')[-1][:2000])
+    # 覆盖 V48 的「四页一张表」旧语义：现在字段表按 sys 分叉是预期
+    _same_table = _fork22 and _etf22
+    add('V54', '数据契约 §23 CB 字段表 = 基础22+历史7+技术10+持仓9 = 48（ETF/函数表不动）', 'blocking',
+        _seg22 and _cats22 and _fork22 and _eff22 and _alias22 and _ui22
+        and _removed22 and _no_move22 and _etf22 and _rule23,
+        '29段=%s / 分组=%s / 分叉=%s / EXPR=%s / 别名=%s / UI=%s / 表外提示=%s / 契约=%s'
+        % (_seg22,_cats22,_fork22,_eff22,_alias22,_ui22,_removed22,_rule23))
+    fixture('R46', '「删任一 base/hist 字段 / 删分组表 / 删 sys 分叉 / 恢复表外键 / 恢复自动迁移 / 删契约 §23」→ 必须全挡',
+        '数据契约 §23', [
+        ('29 个基础/历史字段在真源', _seg22, True),
+        ('字段栏分组表按系统分叉', _cats22, True),
+        ('buildFields 按 sys 分叉且函数表共用', _fork22 and _etf22, True),
+        ('CB 两页 EXPR_FACTOR_FIELDS 暴露且表外键清零', _eff22, True),
+        ('CB 专属中文别名齐备', _alias22, True),
+        ('四页字段栏读真源分组', _ui22, True),
+        ('表外字段只提示不迁移', _removed22 and _no_move22, True),
+        ('删掉契约 §23 → 挡', _rule23, True),
+    ])
+
     add('V53', '数据契约 §22 CB 简化口径彻底删净 + 字段/函数表构成 + 老存档清晰报错', 'blocking',
         _gone21 and _engine21 and _mig_gone21 and _hint21 and _rule22,
         '真源删净=%s / 引擎删净=%s / 迁移改提示=%s / 四页提示=%s / 契约=%s'
@@ -1592,11 +1660,11 @@ console.log(JSON.stringify(out));
     add('V48', '数据契约 §17 四页一张表 + CB 简化口径删除 + 老存档 legacy 迁移', 'blocking',
         _same_table and _legacy_hidden and _ui_clean and _alive_engine
         and _migrate_ok and _combo_excluded and _rule17,
-        '同表=%s / legacy隐藏=%s / UI清除=%s / 引擎保留=%s / 迁移=%s / 组合排除=%s / 契约=%s'
+        '分叉=%s / legacy隐藏=%s / UI清除=%s / 引擎保留=%s / 迁移=%s / 组合排除=%s / 契约=%s'
         % (_same_table, _legacy_hidden, _ui_clean, _alive_engine, _migrate_ok, _combo_excluded, _rule17))
     fixture('R40', '「恢复 CB 简化别名 / 删迁移 / 删 legacy 隐藏 / 删引擎分支 / 删契约」→ 必须全挡',
         '数据契约 §17', [
-        ('四页 buildFields/buildFuncs 不再分叉', _same_table, True),
+        ('字段表按 sys 分叉、函数表共用', _same_table, True),
         ('legacy 段已删净', _legacy_hidden, True),
         ('CB 两页 UI 定义已删', _ui_clean, True),
         ('引擎 legacy 分支已删净', _alive_engine, True),

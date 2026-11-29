@@ -40,6 +40,16 @@
   var lastLegacyKinds = [];
   var LEGACY_KINDS = ['macd', 'kdj', 'boll', 'cb_macd', 'cb_kdj', 'cb_boll'];
   var LEGACY_NAMES = 'CB_MACD|CB_KDJ|CB_BOLL|cb_macd|cb_kdj|cb_boll|MACD(单数字)|KDJ(单数字)|布林线(单数字)';
+  // v0.9922：CB 字段表对齐因子管理面板后，表外字段（净值/复权/旧技术因子）
+  // 一律不迁移、不静默改数值，只给「已移除 + 改法提示」。
+  var CB_REMOVED = ["单位净值","净值涨幅","未复权收盘价","后复权开盘价","后复权最高价",
+    "后复权最低价","溢价率均值","溢价率","平均相关度","ATR","RSI","RSRS","放量比",
+    "日内振幅","振幅","日内位置","斜率动量","加权斜率动量","R²阈值","拟合优度R²",
+    "风险调整动量","收盘vs前均线","均线vs均线","均线vs前均线","N日前均线","收益波动率"];
+  var CB_REMOVED_RE = /(?:^|[^A-Za-z0-9_一-鿿])(单位净值|净值涨幅|未复权收盘价|后复权开盘价|后复权最高价|后复权最低价|溢价率均值|平均相关度|斜率动量|加权斜率动量|风险调整动量|收盘vs前均线|均线vs均线|均线vs前均线|N日前均线|收益波动率)(?![A-Za-z0-9_])/;
+  var CB_REMOVED_MSG = ("可转债公式字段已改为「因子管理」的基础因子/历史因子 + 技术因子 + 持仓字段；"
+    + "你写的这个字段不在新表内。请改用：双低、转股价值、纯债价值、转股溢价率、剩余规模、到期收益率、"
+    + "乖离率、均价、年化波动率等；技术面用 MACD_DIF / KDJ_J / BOLL_UP。不会自动改写，也不会沿用旧数值。");
   var LEGACY_MSG = ('可转债旧的 3 个简化口径（MACD/KDJ/布林线）已移除；'
                   + '请改用细分技术因子：MACD_DIF(12,26,9) / KDJ_K(9,3,3) / BOLL_UP(20,2)。'
                   + '老存档不会自动改写，也不会沿用旧数值，请手动重设该条件。');
@@ -50,6 +60,7 @@
     if (typeof src !== 'string' || !src) return null;
     if (LEGACY_CALL_RE.test(src) || LEGACY_SIMPLE_RE.test(src) || LEGACY_BARE_RE.test(src))
       return LEGACY_MSG;
+    if (CB_REMOVED_RE.test(src)) return CB_REMOVED_MSG;
     return null;
   }
   function findLegacyKinds(v, acc) {
@@ -201,6 +212,7 @@
     migrateAny: migrateAny, migrateStore: migrateStore,
     legacyHint: legacyHint, findLegacyKinds: findLegacyKinds,
     LEGACY_KINDS: LEGACY_KINDS, LEGACY_MSG: LEGACY_MSG,
+    CB_REMOVED: CB_REMOVED, CB_REMOVED_MSG: CB_REMOVED_MSG,
     STORES: STORES, COMBO_KEY: COMBO_KEY, MAP: MAP, COMBO_MAP: COMBO_MAP,
     get lastLegacyKinds() { return lastLegacyKinds.slice(); }
   };

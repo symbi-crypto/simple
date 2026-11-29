@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../common/theme.css">
 <script src="../common/theme.js"></script>
 <script src="../common/cond-ops.js"></script>
-<script src="../common/expr-migrate.js?v=9921"></script>
+<script src="../common/expr-migrate.js?v=9922"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ETF量化回测系统</title>
@@ -1540,7 +1540,7 @@ var WUFU_LAST = {"000001.SH":"2026-10-30","000300.SH":"2026-10-30","000510.SH":"
 <script>window.WUFU_DIVS = {"159902.SZ": [["2014-03-13", 0.02], ["2009-11-26", 0.1]], "159905.SZ": [["2024-12-20", 0.069], ["2024-11-28", 0.078], ["2024-10-29", 0.085], ["2024-09-26", 0.074]], "510500.SH": [["2026-07-14", 0.149], ["2026-01-15", 0.062], ["2025-01-15", 0.091], ["2024-05-16", 0.087]], "511030.SH": [["2024-12-23", 0.105], ["2024-06-11", 0.105], ["2023-07-04", 0.25], ["2022-06-23", 0.1], ["2021-12-14", 0.08], ["2021-07-30", 0.2], ["2020-12-16", 3.2], ["2019-07-12", 0.9]], "512720.SH": [["2023-12-22", 0.048], ["2023-09-22", 0.048]], "513530.SH": [["2026-10-16", 0.01], ["2026-09-11", 0.01], ["2026-08-14", 0.01], ["2026-07-17", 0.01], ["2026-06-12", 0.01], ["2026-05-15", 0.01], ["2026-04-17", 0.01], ["2026-03-20", 0.01], ["2026-02-25", 0.01], ["2026-01-20", 0.01], ["2025-12-12", 0.01], ["2025-11-14", 0.01], ["2025-10-17", 0.01], ["2025-09-12", 0.01], ["2025-08-15", 0.01], ["2025-07-11", 0.02], ["2025-06-13", 0.02]], "515210.SH": [["2025-12-23", 0.06], ["2024-12-23", 0.06], ["2023-12-27", 0.025], ["2022-12-26", 0.02], ["2021-12-24", 0.06]], "515450.SH": [["2026-09-08", 0.015], ["2026-07-14", 0.01], ["2025-12-12", 0.03], ["2025-07-14", 0.045], ["2024-12-16", 0.055], ["2024-07-19", 0.05], ["2023-12-15", 0.14], ["2022-12-09", 0.05], ["2021-11-12", 0.06]]};</script>
 <script id="wufuDataGz" type="text/plain">
 </script>
-<script src="../common/expr-funcs.js?v=9921"></script>
+<script src="../common/expr-funcs.js?v=9922"></script>
 <script>window.WufuExpr = window.WufuExprLib.create("etf-index");</script>
 <script>// ============================================================
 // js_engine.js — ETF动量轮动引擎（JavaScript 版）
@@ -5081,11 +5081,11 @@ function openFormulaModal(opts) {
 function fmFillFields() {
   var fb = $("fmFields");
   fb.innerHTML = "";
-  // v0.9920：字段栏维持中文按钮（f.cn），3 组分类与 v0.9918 逐字一致；英文 id 只用于函数栏。
-  [["price", "行情"], ["tech", "技术"], ["pos", "持仓"]].forEach(function (cg) {
+  // v0.9922：分组表来自真源（ETF 三组 / CB 四组），按钮文本一律中文 f.cn。
+  (window.WufuExpr.FIELD_CATS || []).forEach(function (cg) {
     var hd = document.createElement("div");
     hd.style.cssText = WufuTheme.sub("font-size:11px;color:§WFT0002§;margin:6px 0 3px");
-    hd.textContent = cg[1] + "字段";
+    hd.textContent = cg[1];
     fb.appendChild(hd);
     window.WufuExpr.FIELDS.filter(function (f) { return f.cat === cg[0] && !f.legacy; }).forEach(function (f) {
       var b = document.createElement("button"); b.type = "button";

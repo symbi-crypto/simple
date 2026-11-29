@@ -1,11 +1,11 @@
 {
  "contract": "数据方法与契约.md",
- "contractSha1": "bf844007eb04",
+ "contractSha1": "ed7e866ac782",
  "gate": "pass",
  "summary": {
   "blocking": {
-   "total": 115,
-   "passed": 115,
+   "total": 116,
+   "passed": 116,
    "failed": 0
   },
   "advisory": {
@@ -13,8 +13,8 @@
    "gaps": 0
   },
   "fixtures": {
-   "total": 45,
-   "passed": 45,
+   "total": 46,
+   "passed": 46,
    "failed": 0
   },
   "snapshots": 16
@@ -761,6 +761,13 @@
    "detail": "声明5=True / 别名=True / 四页求值=True / IF短路=True / 无动态执行=True / 契约=True / 版本=True"
   },
   {
+   "id": "V54",
+   "rule": "数据契约 §23 CB 字段表 = 基础22+历史7+技术10+持仓9 = 48（ETF/函数表不动）",
+   "severity": "blocking",
+   "status": "pass",
+   "detail": "29段=True / 分组=True / 分叉=True / EXPR=True / 别名=True / UI=True / 表外提示=True / 契约=True"
+  },
+  {
    "id": "V53",
    "rule": "数据契约 §22 CB 简化口径彻底删净 + 字段/函数表构成 + 老存档清晰报错",
    "severity": "blocking",
@@ -772,7 +779,7 @@
    "rule": "数据契约 §17 四页一张表 + CB 简化口径删除 + 老存档 legacy 迁移",
    "severity": "blocking",
    "status": "pass",
-   "detail": "同表=True / legacy隐藏=True / UI清除=True / 引擎保留=True / 迁移=True / 组合排除=True / 契约=True"
+   "detail": "分叉=True / legacy隐藏=True / UI清除=True / 引擎保留=True / 迁移=True / 组合排除=True / 契约=True"
   },
   {
    "id": "V47",
@@ -1682,6 +1689,55 @@
    "failed": []
   },
   {
+   "id": "R46",
+   "case": "「删任一 base/hist 字段 / 删分组表 / 删 sys 分叉 / 恢复表外键 / 恢复自动迁移 / 删契约 §23」→ 必须全挡",
+   "rule": "数据契约 §23",
+   "status": "pass",
+   "checks": [
+    {
+     "name": "29 个基础/历史字段在真源",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "字段栏分组表按系统分叉",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "buildFields 按 sys 分叉且函数表共用",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "CB 两页 EXPR_FACTOR_FIELDS 暴露且表外键清零",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "CB 专属中文别名齐备",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "四页字段栏读真源分组",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "表外字段只提示不迁移",
+     "actual": true,
+     "expect": true
+    },
+    {
+     "name": "删掉契约 §23 → 挡",
+     "actual": true,
+     "expect": true
+    }
+   ],
+   "failed": []
+  },
+  {
    "id": "R45",
    "case": "「恢复任一简化口径字段/函数/引擎分支 / 恢复自动改写 / 删清晰报错 / 删契约 §22」→ 必须全挡",
    "rule": "数据契约 §22",
@@ -1722,7 +1778,7 @@
    "status": "pass",
    "checks": [
     {
-     "name": "四页 buildFields/buildFuncs 不再分叉",
+     "name": "字段表按 sys 分叉、函数表共用",
      "actual": true,
      "expect": true
     },
