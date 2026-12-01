@@ -21,6 +21,25 @@
 
 # 附：版本日志
 
+## v0.9927（ETF tool 页标的池「至 X」日期随行情前进）
+
+- **线上问题**：`etf/tool.html` 标的池里 5 只美股 ETF 显示「数据自 2012-01-04 · 至 2026-10-30」。
+  用户问是不是「更新不了 / 没在定时更新列表里」——都不是。
+- **核查**：`us-etf-daily.json` 5 只（XLV/XLP/QQQ/TQQQ/BTAL）实际日线到 **2026-11-27**
+  （11-24/11-25/11-27 有真值），`dataAsOf=2026-11-27`、`ok=true`、`warnings=[]`；
+  `.github/workflows/update.yml` 每周五 17:37 的 L83-86「链 A · 美股 ETF 日线」跑
+  `scripts/build-us-etf.py`，提交清单 L123 明确含 `us-etf-daily.json`；
+  `refresh-dashboards.yml` L52-55 手动补跑同样有。GitHub 11-29 有 4 次周度同步提交动过它。
+  真浏览器里 `__US_ETF_BASE.dataAsOf=11-27`、`D.series["XLV.US"].close` 真实末日=11-27，
+  只有 DOM 文案停在 10-30 → **是显示层 bug，不是数据没更新**。
+- **根因**：标的池文案在补丁落地前渲染一次；`common/patch-etf.js` 之后只更新
+  `window.WUFU_LAST` / `D.calendar` / 美股序列，没再调 `refreshPoolSince()`。
+  `etf/index.html` 早有「数据末日变化 → refreshPoolSince」的 tick（bundled-ready + 20s 轮询），
+  `etf/tool.html` 缺 → index 显示 11-27、tool 显示 10-30。
+- **修复**：把 index.html 已有的 tick 逐字平移到 tool.html；`ensureData` 里
+  1200/3500/8000/20000ms 幂等重建美股序列后顺带刷一次文案。只动显示文案重算，
+  不动数据、引擎、字段表/函数表/行情快照、CB 两页。版本继续 0.9927，未跨 1.00。
+
 ## v0.9926（CB 净值曲线补「相对净值」线，与 ETF 逐字对齐）
 
 - 承接 v0.9925：上一版把创建日线 / 创建后加粗对齐了，但**故意没带 ETF 的「相对净值」**
