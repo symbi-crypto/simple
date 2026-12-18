@@ -115,7 +115,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B3.cb-daily.json",
@@ -136,7 +136,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-10"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B3.gold-daily.json",
@@ -157,7 +157,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B3.industry-daily.json",
@@ -178,7 +178,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B3.index-daily.json",
@@ -199,7 +199,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B3.index-gz2000.json",
@@ -220,7 +220,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B3.index-csi-patch.json",
@@ -241,7 +241,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B3.market-amount.json",
@@ -283,7 +283,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B1.sync-status.json",
@@ -297,7 +297,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B1.chain-R-status.json",
@@ -311,7 +311,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-11"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B1.external-warnings.json",
@@ -325,7 +325,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-12"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B1.external-warnings-L.json",
@@ -339,7 +339,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-12"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B1.external-warnings-A.json",
@@ -353,7 +353,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-12"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B1.external-warnings-G.json",
@@ -367,7 +367,7 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-12"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B1.external-warnings-I.json",
@@ -381,14 +381,14 @@
    "rule": "§4.1 dataAsOf 合法",
    "severity": "blocking",
    "status": "pass",
-   "detail": "asOf=2026-12-12"
+   "detail": "asOf=2026-12-18"
   },
   {
    "id": "B5",
    "rule": "§3.4 截止日一致性护栏",
    "severity": "blocking",
    "status": "pass",
-   "detail": "index=2026-12-11 amount=2026-12-11 guard=True"
+   "detail": "index=2026-12-18 amount=2026-12-18 guard=True"
   },
   {
    "id": "A1",
@@ -2970,10 +2970,10 @@
  "files": {
   "cb-daily.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": "wufu-dash-cb-v1",
-   "bytes": 34713,
-   "sha1": "2d3e565db826",
+   "bytes": 34700,
+   "sha1": "1abf2513ac56",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -3005,10 +3005,10 @@
   },
   "gold-daily.json": {
    "status": "pass",
-   "asOf": "2026-12-10",
+   "asOf": "2026-12-18",
    "format": "wufu-dash-gold-v1",
-   "bytes": 60234,
-   "sha1": "59de9c51c494",
+   "bytes": 60088,
+   "sha1": "a3cc9bfc2f79",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -3039,10 +3039,10 @@
   },
   "industry-daily.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": "wufu-dash-industry-v2",
-   "bytes": 31910,
-   "sha1": "1c369f2419b3",
+   "bytes": 31873,
+   "sha1": "024d0ed76ee5",
    "fields": [
     "area",
     "availableAt",
@@ -3077,10 +3077,10 @@
   },
   "index-daily.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": "wufu-dash-idx-v2",
-   "bytes": 23779,
-   "sha1": "d9e62e5f0be6",
+   "bytes": 23778,
+   "sha1": "7ff3afa73f5a",
    "fields": [
     "availableAt",
     "availableAtNote",
@@ -3106,10 +3106,10 @@
   },
   "index-gz2000.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": "wufu-index-patch-v1",
-   "bytes": 2289,
-   "sha1": "15036635f07d",
+   "bytes": 2478,
+   "sha1": "909d07c57dab",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -3134,10 +3134,10 @@
   },
   "index-csi-patch.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": "wufu-index-csi-patch-v1",
-   "bytes": 1392,
-   "sha1": "73bff18a3bbd",
+   "bytes": 1390,
+   "sha1": "119e15e568ff",
    "fields": [
     "availableAt",
     "availableAtBasis",
@@ -3164,10 +3164,10 @@
   },
   "market-amount.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": "wufu-dash-amount-v1",
-   "bytes": 17177,
-   "sha1": "34eabb280348",
+   "bytes": 17219,
+   "sha1": "30fc8253add7",
    "fields": [
     "10",
     "5",
@@ -3196,7 +3196,7 @@
    "asOf": "2026-11-27",
    "format": "us-etf-daily/1",
    "bytes": 1126681,
-   "sha1": "f68d9c10fd71",
+   "sha1": "5b9f3fbaa762",
    "fields": [
     "adjust",
     "availableAt",
@@ -3224,10 +3224,10 @@
   },
   "state.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": "wufu-offline-state-v2",
-   "bytes": 5383840,
-   "sha1": "20e560566a33",
+   "bytes": 5663591,
+   "sha1": "c3395d3b9b40",
    "fields": [
     "availableAt",
     "contract",
@@ -3243,10 +3243,10 @@
   },
   "sync-status.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": null,
    "bytes": 355,
-   "sha1": "cbc4f636bc95",
+   "sha1": "127574d0457f",
    "fields": [
     "cbNewSeries",
     "dataAsOf",
@@ -3259,10 +3259,10 @@
   },
   "chain-R-status.json": {
    "status": "pass",
-   "asOf": "2026-12-11",
+   "asOf": "2026-12-18",
    "format": null,
    "bytes": 717,
-   "sha1": "82d36126f889",
+   "sha1": "1295fc1ad720",
    "fields": [
     "chain",
     "contract",
@@ -3276,10 +3276,10 @@
   },
   "external-warnings.json": {
    "status": "pass",
-   "asOf": "2026-12-12",
+   "asOf": "2026-12-18",
    "format": null,
    "bytes": 708,
-   "sha1": "9a7e491f9338",
+   "sha1": "458ebe866e1a",
    "fields": [
     "at",
     "byChain",
@@ -3289,10 +3289,10 @@
   },
   "external-warnings-L.json": {
    "status": "pass",
-   "asOf": "2026-12-12",
+   "asOf": "2026-12-18",
    "format": null,
    "bytes": 143,
-   "sha1": "4072eae5ea15",
+   "sha1": "60bfb5ab4d5b",
    "fields": [
     "at",
     "chain",
@@ -3303,10 +3303,10 @@
   },
   "external-warnings-A.json": {
    "status": "pass",
-   "asOf": "2026-12-12",
+   "asOf": "2026-12-18",
    "format": null,
    "bytes": 177,
-   "sha1": "abfd43eadd17",
+   "sha1": "07ec6ac426f0",
    "fields": [
     "at",
     "chain",
@@ -3317,10 +3317,10 @@
   },
   "external-warnings-G.json": {
    "status": "pass",
-   "asOf": "2026-12-12",
+   "asOf": "2026-12-18",
    "format": null,
    "bytes": 177,
-   "sha1": "08536142c874",
+   "sha1": "f5bd74395b64",
    "fields": [
     "at",
     "chain",
@@ -3331,10 +3331,10 @@
   },
   "external-warnings-I.json": {
    "status": "pass",
-   "asOf": "2026-12-12",
+   "asOf": "2026-12-18",
    "format": null,
    "bytes": 177,
-   "sha1": "47eaf3fc2bb4",
+   "sha1": "0aa5e290a2ba",
    "fields": [
     "at",
     "chain",
