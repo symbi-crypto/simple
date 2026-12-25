@@ -1,22 +1,22 @@
 {
   "chain": "R",
   "contract": "wufu-patch-v1",
-  "dataAsOf": "2026-12-18",
-  "goal": "2026-12-18",
+  "dataAsOf": "2026-12-25",
+  "goal": "2026-12-25",
   "source": "浏览器代点「一键更新行情」→ 东财 push2his 主源(f51-f61) / 腾讯 newfqkline 失败兜底 / 新浪美股(待探针)",
-  "validatedAt": "2026-12-18T16:03:31.902Z",
+  "validatedAt": "2026-12-25T16:54:26.823Z",
   "targets": {
     "wufuCbQPatch_v1": {
       "name": "可转债",
-      "goal": "2026-12-18",
+      "goal": "2026-12-25",
       "ok": true,
-      "rows": 1562,
-      "last": "2026-12-18",
-      "days": 36
+      "rows": 1543,
+      "last": "2026-12-25",
+      "days": 41
     },
     "wufuQPatch_v1": {
       "name": "ETF",
-      "goal": "2026-12-18",
+      "goal": "2026-12-25",
       "ok": false,
       "why": "末日格式异常："
     }
